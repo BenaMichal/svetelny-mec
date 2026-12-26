@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="utf-8">
+<title>Ovládač svetelného meča</title>
+<meta name="claude:search" content="Ovládač pre svetelné meče s doskou Xenopixel V3 cez Bluetooth. Zapína čepeľ, mení farbu, zvuk, efekty, jas a hlasitosť a po výpadku sa sám znova pripojí. Vľavo je veľká čepeľ s rukoväťou, vpravo ovládanie. Lightsaber remote, saber app.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--blade:rgb(40 120 255);--bg:color-mix(in oklab,var(--blade) 20%,#101014);--panel:color-mix(in oklab,var(--blade) 26%,#1d1d23);--line:color-mix(in oklab,var(--blade) 35%,#4a4a52);--ink:#f6f5f2;--soft:#c9c8cd;--col:104px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Sofia Sans Condensed","Avenir Next Condensed",system-ui,sans-serif;overflow-x:clip;transition:background-color .4s}
+button,input{font:inherit;color:inherit}
+button{min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:8px 12px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+#saber{position:fixed;z-index:1;left:env(safe-area-inset-left);top:0;bottom:0;width:var(--col);border:0;border-radius:0;background:none;padding:0}
+#saber:active{transform:none}
+#saber:disabled{opacity:1}
+#tube{position:absolute;left:50%;top:-20px;bottom:calc(206px + env(safe-area-inset-bottom));width:22px;margin-left:-11px;border-radius:11px 11px 0 0;background:#ffffff12}
+#beam{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--blade),#fff 32%,#fff 68%,var(--blade));box-shadow:0 0 10px 2px var(--blade),0 0 34px 8px var(--blade),0 0 80px 14px color-mix(in srgb,var(--blade) 55%,transparent);transform:scaleY(0);transform-origin:bottom;opacity:0;transition:transform .35s ease-in,opacity .05s .33s}
+.on #beam{transform:none;opacity:1;transition:transform .3s ease-out,opacity .05s}
+#hilt{position:absolute;left:50%;bottom:env(safe-area-inset-bottom);width:64px;height:210px;margin-left:-32px}
+#hilt .ring{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+.on #hilt .lamp{fill:var(--blade)}
+main{margin-left:calc(var(--col) + env(safe-area-inset-left));max-width:560px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)) 4px}
+header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:28px}
+#status{font-weight:700}#batt{white-space:nowrap}
+h1{font-size:40px;line-height:1.02;font-weight:800;margin:14px 0 8px;text-wrap:balance}
+h2{font-size:20px;font-weight:700;margin:26px 0 8px}
+p{margin:0 0 12px;color:var(--soft)}
+.go{width:100%;min-height:58px;background:var(--ink);color:#141418;border:0;font-weight:800;font-size:22px}
+.quiet{width:100%;margin-top:8px}
+.pick{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:stretch}
+.pick output{display:grid;place-content:center;text-align:center;background:var(--panel);border-radius:6px;font-weight:700;line-height:1.15;padding:6px;overflow-wrap:anywhere}
+.pick small{display:block;font-weight:500;color:var(--soft);font-size:15px}
+.pick button{padding:0;display:grid;place-items:center}.pick svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.sw button{min-height:46px;border:0;padding:0;background:var(--c)}
+.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #17171c,0 0 0 3px #fff}
+label.r{display:grid;grid-template-columns:1fr auto;margin-top:12px}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--track,var(--line))}
+input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--track,var(--line))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px #0009}
+input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0}
+#hue{--track:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
+#sat{--track:linear-gradient(90deg,#fff,var(--pure,blue))}
+.fx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.fx button{min-height:56px;font-weight:700}
+.fx button:last-child{grid-column:1/-1}
+.fx button[aria-pressed=true]{background:var(--ink);color:#141418}
+.chk{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line)}
+.chk input{width:26px;height:26px;accent-color:#fff;flex:none}
+details{margin-top:24px;border-top:1px solid var(--line)}summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
+ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{color:var(--ink)}
+#log{font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#0006;padding:10px;border-radius:6px;margin:0 0 8px}
+@media(min-width:700px){:root{--col:220px}main{padding-left:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<button id="saber" disabled aria-label="Zapnúť čepeľ" aria-pressed="false">
+  <span id="tube"><span id="beam"></span></span>
+  <svg id="hilt" viewBox="0 0 64 210" aria-hidden="true">
+    <defs><linearGradient id="m"><stop offset="0" stop-color="#4b4c52"/><stop offset=".3" stop-color="#e4e4e6"/><stop offset=".55" stop-color="#96979d"/><stop offset="1" stop-color="#2e2f34"/></linearGradient><linearGradient id="k"><stop offset="0" stop-color="#0c0c0e"/><stop offset=".35" stop-color="#55565c"/><stop offset="1" stop-color="#09090b"/></linearGradient></defs>
+    <path d="M14 0h36l4 14-5 8H15l-5-8z" fill="url(#m)"/><path d="M18 22h28v14H18z" fill="url(#k)"/>
+    <path d="M10 36h44v62H10z" fill="url(#m)"/><circle cx="32" cy="67" r="19" fill="#17171b"/><circle class="lamp" cx="32" cy="67" r="15" fill="#34353b"/>
+    <path class="ring" d="M27.5 61a8 8 0 1 0 9 0M32 57v9"/>
+    <path d="M13 98h38v84H13z" fill="url(#k)"/><path d="M11 104h42v8H11zM11 120h42v8H11zM11 136h42v8H11zM11 152h42v8H11zM11 168h42v8H11z" fill="url(#m)"/>
+    <path d="M9 182h46v16l-6 12H15l-6-12z" fill="url(#m)"/>
+  </svg>
+</button>
+<main>
+  <header><span id="status" role="status">Nepripojený</span><span id="batt"></span></header>
+
+  <section id="start">
+    <h1 id="title">Pripoj svoj meč</h1>
+    <p id="hint">Zobuď meč tlačidlom na rukoväti a úplne zavri apku Xeno, aby meč nedržala obsadený.</p>
+    <button class="go" id="connect">Pripojiť meč</button>
+    <button class="quiet" id="cancel" hidden>Zrušiť</button>
+    <button class="quiet" id="all">Meč nie je v zozname</button>
+    <button class="quiet" id="demo">Vyskúšať bez meča</button>
+    <details id="help"><summary>Keď sa nechce pripojiť</summary><ol>
+      <li>Zavri apku Xeno potiahnutím nahor v prepínači apiek.</li>
+      <li>V Nastaveniach iPhonu otvor Bluetooth. Ak tam je meč, ťukni na i a daj Zabudnúť zariadenie.</li>
+      <li>Vypni a znova zapni meč na rukoväti. Vypnutý ani spiaci meč telefón nevidí.</li>
+      <li>Drž telefón do metra od meča a skús to znova. Ak sa iPhone spýta na párovanie, potvrď ho.</li></ol></details>
+  </section>
+
+  <section id="nobt" hidden>
+    <h1>Otvor ma v Bluefy</h1>
+    <p>Tento prehliadač nevie ovládať Bluetooth. Safari ani Chrome na iPhone to nedovoľujú.</p>
+    <ol><li>Nainštaluj si zadarmo prehliadač <a href="https://apps.apple.com/app/id1492822055">Bluefy z App Store</a>.</li><li>Skopíruj adresu tejto stránky a otvor ju v Bluefy.</li><li>Povoľ Bluefy prístup k Bluetooth.</li></ol>
+    <p>Na Androide stačí Chrome.</p>
+    <button class="go" id="copyurl">Kopírovať adresu</button>
+    <button class="quiet" id="demo2">Vyskúšať bez meča</button>
+  </section>
+
+  <section id="ctl" hidden>
+    <h2 style="margin-top:14px">Zvuk</h2><div class="pick" data-k="CurrentSoundPackageNo" data-t="TotalSoundPackage" data-n="Zvuk"></div>
+    <h2>Farba čepele</h2><div class="sw" id="sw"></div>
+    <label class="r">Odtieň<input type="range" id="hue" min="0" max="360"></label>
+    <label class="r">Sýtosť<input type="range" id="sat" min="0" max="100"></label>
+    <h2>Efekt čepele</h2><div class="pick" data-k="CurrentLightEffect" data-t="TotalLightEffect" data-n="Efekt"></div>
+    <h2>Súboj</h2><div class="fx" id="fx"></div>
+    <div id="sliders" style="margin-top:20px"></div>
+    <button class="go" id="save" style="margin-top:14px">Uložiť do meča</button>
+    <details id="more"><summary>Nastavenia</summary><div id="opts"></div>
+      <label class="chk">Držať meč hore, kým je apka otvorená<input type="checkbox" id="keep"></label>
+      <button class="quiet" id="off">Odpojiť</button></details>
+  </section>
+
+  <details id="diag"><summary>Záznam spojenia</summary><pre id="log"></pre><button id="copylog">Kopírovať záznam</button></details>
+</main>
+<script>
+{
+/* Protokol dosky Xenopixel V3: JSON správy cez GATT.
+   Popis: github.com/waps11/xeno-saber-ble-ha a github.com/Ollec/ha-xenopixel (MIT). */
+const uuid = s => `0000${s}-0000-1000-8000-00805f9b34fb`;
+const S_HAND = uuid('dae0'), C_HAND = uuid('dae1'), S_DATA = uuid('3ab0'), C_DATA = uuid('3ab1');
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const store = {get(k){try{return localStorage.getItem(k)}catch{return null}}, set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const bt = navigator.bluetooth;
+
+const lines = [];
+function log(t){
+  lines.push(new Date().toLocaleTimeString('sk') + '  ' + t);
+  if (lines.length > 200) lines.shift();
+  $('log').textContent = lines.join('\n');
+}
+
+/* ---- skladanie správ: oznámenia môžu prísť rozdelené alebo spojené ---- */
+class Assembler{
+  constructor(){ this.buf = ''; this.dec = new TextDecoder(); }
+  feed(view){
+    this.buf += this.dec.decode(view, {stream:true}).replace(/\0/g,'');
+    const out = [];
+    for(;;){
+      const a = this.buf.search(/\[\s*[234]\s*,/);
+      if (a < 0){ if (this.buf.length > 8192) this.buf = ''; return out; }
+      this.buf = this.buf.slice(a);
+      let depth = 0, str = false, end = 0;
+      for (let i = 0; i < this.buf.length; i++){
+        const c = this.buf[i];
+        if (str){ if (c === '\\') i++; else if (c === '"') str = false; }
+        else if (c === '"') str = true;
+        else if (c === '[' || c === '{') depth++;
+        else if ((c === ']' || c === '}') && --depth === 0){ end = i + 1; break; }
+      }
+      if (!end){
+        // stratený kúsok: ak ďalej začína nová správa, pokračuj od nej
+        const next = this.buf.slice(1).search(/\[\s*[234]\s*,\s*\{/);
+        if (next < 0){ if (this.buf.length > 8192) this.buf = ''; return out; }
+        this.buf = this.buf.slice(next + 1); continue;
+      }
+      try{ const m = JSON.parse(this.buf.slice(0,end)); if (m[1] && typeof m[1] === 'object') out.push(m); }
+      catch{ log('Nečitateľná správa preskočená'); }
+      this.buf = this.buf.slice(end);
+    }
+  }
+}
+
+/* ---- spojenie ---- */
+let state = {}, phase = 'idle', demo = false;
+let device = null, dataCh = null, wanted = false, gen = 0, linking = false;
+let cleanup = [], onHand = null;
+
+function limit(p, ms, what){
+  let t; const late = new Promise((_, no) => t = setTimeout(() => no(new Error(what + ': vypršal čas')), ms));
+  const drop = new Promise((_, no) => { const f = () => no(new Error(what + ': meč sa odpojil')); drops.add(f); p.then(()=>drops.delete(f),()=>drops.delete(f)); });
+  return Promise.race([p, late, drop]).finally(() => clearTimeout(t));
+}
+const drops = new Set();
+
+function dropped(){
+  for (const f of [...drops]) f();
+  drops.clear();
+  if (phase !== 'on') return;            // počas pripájania to rieši link()
+  log('Spojenie sa prerušilo');
+  close(); if (wanted) link(true);
+}
+function close(){
+  for (const f of cleanup.splice(0)) f();
+  dataCh = null; queue.clear();
+  try{ if (device?.gatt?.connected) device.gatt.disconnect(); }catch{}
+}
+async function listen(ch, name){
+  const asm = new Assembler();
+  const h = e => { for (const m of asm.feed(e.target.value)) message(m); };
+  ch.addEventListener('characteristicvaluechanged', h);
+  cleanup.push(() => ch.removeEventListener('characteristicvaluechanged', h));
+  // prvé zapnutie môže na iPhone otvoriť otázku na párovanie, preto dlhší limit
+  await limit(ch.startNotifications(), 20000, 'Odber ' + name);
+}
+async function put(ch, obj){
+  const bytes = new TextEncoder().encode(JSON.stringify([2, obj])), p = ch.properties || {};
+  if (p.write && ch.writeValueWithResponse) return ch.writeValueWithResponse(bytes);
+  if (p.writeWithoutResponse && ch.writeValueWithoutResponse) return ch.writeValueWithoutResponse(bytes);
+  return ch.writeValue(bytes);
+}
+async function session(auto, live){
+  const check = () => { if (!live()) throw new Error('Zrušené'); };
+  const server = await limit(device.gatt.connect(), auto ? 25000 : 12000, 'Pripojenie'); check();
+  const data = await limit(server.getPrimaryService(S_DATA).then(s => s.getCharacteristic(C_DATA)), 8000, 'Služba 3AB0'); check();
+  let hand = null, shook = false;
+  try{ hand = await limit(server.getPrimaryService(S_HAND).then(s => s.getCharacteristic(C_HAND)), 8000, 'Služba DAE0'); }
+  catch(e){ log(e.message); }
+  check();
+  if (hand){
+    await listen(hand, 'DAE1'); check();
+    const reply = new Promise(r => onHand = r);
+    await limit(put(hand, {HandShake:'HelloDamien'}), 5000, 'Pozdrav');
+    shook = await limit(reply, 5000, "Odpoveď meča").then(() => true, () => false);
+    check();
+  }
+  await listen(data, '3AB1'); check();
+  await limit(put(data, {Authorize:'SaberOfDamien'}), 5000, 'Overenie');
+  try{ for (const m of new Assembler().feed(await limit(data.readValue(), 4000, 'Čítanie overenia'))) message(m); }
+  catch(e){ log(e.message); }
+  check();
+  if (!device.gatt.connected) throw new Error('Meč sa odpojil');
+  if (!shook && state.Authorize !== 'AccessAllowed') throw new Error('Meč neodpovedal na overenie');
+  dataCh = data;
+}
+async function link(auto){
+  if (linking || !device) return;
+  linking = true; wanted = true; const my = ++gen, live = () => my === gen;
+  setPhase(auto ? 'again' : 'linking');
+  const max = auto ? 40 : 5;
+  for (let n = 1; live() && n <= max; n++){
+    log(`Pokus ${n}`);
+    if (!auto && n > 1) $('hint').textContent = `Skúšam znova, pokus ${n} z ${max}. Drž telefón blízko meča.`;
+    try{
+      delete state.Authorize;
+      await session(auto, live);
+      if (!live()) return;
+      linking = false; log('Pripojené'); store.set('saberId', device.id || ''); setPhase('on'); return;
+    }catch(e){
+      if (!live()) return;
+      log(e.message || e.name || String(e)); close();
+      if (n < max) await wait(Math.min(500 * 2 ** (n - 1), auto ? 8000 : 3000));
+    }
+  }
+  if (!live()) return;
+  linking = false; wanted = false; setPhase('failed');
+}
+function stop(){
+  gen++; linking = false; wanted = false; demo = false; setPhase('idle');
+  for (const f of [...drops]) f();
+  drops.clear(); close();
+}
+function use(d){
+  if (device !== d){
+    device?.removeEventListener?.('gattserverdisconnected', dropped);
+    device = d; device.addEventListener('gattserverdisconnected', dropped);
+  }
+}
+async function choose(all){
+  const services = [S_HAND, S_DATA];
+  try{
+    const d = await bt.requestDevice(all ? {acceptAllDevices:true, optionalServices:services}
+      : {filters:[{services:[S_HAND]},{services:[S_DATA]},{namePrefix:'Saber'},{namePrefix:'SABER'}], optionalServices:services});
+    log('Vybraný ' + (d.name || 'meč bez mena')); state = {}; use(d); link(false);
+  }catch(e){
+    log('Výber: ' + (e.message || e.name)); setPhase('idle');
+    $('hint').textContent = 'Nič si nevybral. Ak meč v zozname nebol, zobuď ho na rukoväti, alebo použi Meč nie je v zozname.';
+  }
+}
+
+/* ---- odosielanie: pri posúvaní jazdca ide do meča vždy len najnovšia hodnota ---- */
+const queue = new Map(); let pumping = false;
+function send(key, value, show = true){
+  if (show){ state[key] = value; render(); }
+  if (demo) return;
+  if (!dataCh) return;
+  queue.set(key, value); pump();
+}
+async function pump(){
+  if (pumping) return; pumping = true;
+  while (queue.size && dataCh){
+    const [k, v] = queue.entries().next().value, ch = dataCh; queue.delete(k);
+    for (let n = 1; n <= 2 && ch === dataCh; n++){
+      try{ await limit(put(ch, {[k]:v}), 4000, 'Príkaz ' + k); break; }
+      catch(e){
+        log(e.message);
+        if (n === 2 && ch === dataCh){ close(); if (phase === 'on' && wanted) link(true); }
+      }
+    }
+    await wait(50);
+  }
+  pumping = false;
+}
+let settle = {};                          // čo práve ťaháš prstom, to ozvena z meča neprepíše
+function message([type, body]){
+  if (type === 4){ log('Meč hlási chybu: ' + JSON.stringify(body)); return; }
+  if (type !== 3) return;
+  for (const [k, v] of Object.entries(body)) if (!(settle[k] > Date.now())) state[k] = v;
+  if ('HandShake' in body) onHand?.();
+  render();
+}
+
+/* ---- obrazovka ---- */
+const colors = [['Modrá',[0,60,255]],['Zelená',[0,255,30]],['Červená',[255,0,0]],['Fialová',[150,0,255]],['Žltá',[255,190,0]],['Oranžová',[255,80,0]],['Tyrkysová',[0,220,255]],['Biela',[255,255,255]]];
+const effects = [['Clash','Úder'],['Blaster','Blaster'],['Force','Sila'],['Lockup','Prekríženie',1],['Drag','Ťahanie po zemi',1]];
+const ranges = [['Volume','Hlasitosť',0,100,'%'],['Brightness','Jas',0,100,'%']];
+const toggles = [['MotionControl','Ovládanie pohybom'],['ClashOn','Záblesk pri údere'],['TwistOnSwitchOn','Zapnúť otočením'],['TwistOffSwitchOn','Vypnúť otočením'],['SwingSwitchOn','Zapnúť švihnutím'],['BGMOn','Hudba na pozadí']];
+const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+function rangeRow([k, name, min, max, unit]){
+  return `<label class="r" data-row="${k}">${name}<span id="v${k}"></span><input type="range" id="i${k}" data-key="${k}" data-unit="${unit}" min="${min}" max="${max}"></label>`;
+}
+$('sw').innerHTML = colors.map(([n, c], i) => `<button data-i="${i}" aria-label="${n}" style="--c:rgb(${c})"></button>`).join('');
+$('fx').innerHTML = effects.map(([k, n, hold]) => `<button data-fx="${k}" ${hold ? 'aria-pressed="false"' : ''}>${n}</button>`).join('');
+$('sliders').innerHTML = ranges.map(rangeRow).join('');
+$('opts').innerHTML = rangeRow(['IdleSleepTime','Zaspať po nečinnosti',1,60,' min']) + toggles.map(([k, n]) => `<label class="chk" data-row="${k}">${n}<input type="checkbox" id="i${k}" data-key="${k}"></label>`).join('');
+document.querySelectorAll('.pick').forEach(p => p.innerHTML = `<button data-d="-1" aria-label="Predchádzajúci">${arrow('M15 4 7 12l8 8')}</button><output></output><button data-d="1" aria-label="Ďalší">${arrow('m9 4 8 8-8 8')}</button>`);
+
+function hsv([r, g, b]){
+  const M = Math.max(r,g,b), d = M - Math.min(r,g,b);
+  let h = 0; if (d) h = M === r ? ((g-b)/d + 6) % 6 : M === g ? (b-r)/d + 2 : (r-g)/d + 4;
+  return [h * 60, M ? d / M : 0];
+}
+const rgb = (h, s) => [5,3,1].map(n => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - s * Math.max(0, Math.min(k, 4 - k, 1)))); });
+let hs = [220, 1];
+
+function setPhase(p){
+  phase = p;
+  const text = {idle:'Nepripojený', linking:'Pripájam…', again:'Hľadám meč…', on: demo ? 'Ukážka' : 'Pripojený', failed:'Nepodarilo sa pripojiť'};
+  $('status').textContent = text[p];
+  const none = !bt && !demo;
+  $('nobt').hidden = !none; $('start').hidden = none || p === 'on'; $('ctl').hidden = p !== 'on';
+  const busy = p === 'linking' || p === 'again';
+  $('connect').hidden = $('all').hidden = $('demo').hidden = busy; $('cancel').hidden = !busy;
+  $('connect').textContent = p === 'failed' ? 'Skúsiť znova' : 'Pripojiť meč';
+  $('title').textContent = {again:'Spojenie vypadlo', linking:'Pripájam meč', failed:'Meč neodpovedá'}[p] || 'Pripoj svoj meč';
+  if (p !== 'on') $('hint').textContent = {
+    again:'Pripojím sa sám, len čo bude meč zapnutý a v dosahu. Nemusíš nič robiť.',
+    linking:'Drž telefón blízko meča. Ak sa iPhone spýta na párovanie, potvrď ho.',
+    failed:'Vypni a zapni meč na rukoväti a skús to znova. Ak to nepomôže, prejdi si kroky nižšie.'
+  }[p] || 'Zobuď meč tlačidlom na rukoväti a úplne zavri apku Xeno, aby meč nedržala obsadený.';
+  if (p === 'failed') $('help').open = true;
+  render();
+}
+function render(){
+  const on = phase === 'on', lit = on && state.PowerOn === true;
+  document.body.classList.toggle('on', lit);
+  $('saber').disabled = !on;
+  $('saber').setAttribute('aria-pressed', lit); $('saber').setAttribute('aria-label', lit ? 'Vypnúť čepeľ' : 'Zapnúť čepeľ');
+  $('batt').textContent = on && Number.isFinite(state.Power) ? `Batéria ${state.Power} %` : '';
+  const c = state.BackgroundColor;
+  if (Array.isArray(c) && c.length === 3 && c.every(Number.isFinite)){
+    document.documentElement.style.setProperty('--blade', `rgb(${c.join(' ')})`);
+    if (rgb(...hs).join() !== c.join()) { const n = hsv(c); hs = [n[1] ? n[0] : hs[0], n[1]]; }
+    document.querySelectorAll('#sw button').forEach((b, i) => b.setAttribute('aria-pressed', colors[i][1].join() === c.join()));
+  }
+  $('hue').value = hs[0]; $('sat').value = hs[1] * 100;
+  $('sat').style.setProperty('--pure', `rgb(${rgb(hs[0], 1)})`);
+  document.querySelectorAll('.pick').forEach(p => {
+    const n = state[p.dataset.k], t = state[p.dataset.t], o = p.querySelector('output');
+    const ok = Number.isFinite(n) && t > 0;
+    const name = p.dataset.n === 'Zvuk' && typeof state.fontname === 'string' && state.fontname;
+    o.textContent = name || (ok ? `${p.dataset.n} ${n + 1}` : 'Neznáme');
+    if (ok){ const s = document.createElement('small'); s.textContent = `${n + 1} z ${t}`; o.append(s); }
+    p.querySelectorAll('button').forEach(b => b.disabled = !ok || t < 2);
+  });
+  document.querySelectorAll('[data-fx]').forEach(b => { b.disabled = !lit; if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', state[b.dataset.fx] === true); });
+  document.querySelectorAll('[data-key]').forEach(i => {
+    const v = state[i.dataset.key], row = i.closest('[data-row]');
+    row.hidden = v === undefined;                 // ukáž len to, čo meč naozaj hlási
+    if (i.type === 'checkbox') i.checked = v === true;
+    else if (v !== undefined){ i.value = v; $('v' + i.dataset.key).textContent = v + i.dataset.unit; }
+  });
+}
+function setColor(c){ settle.BackgroundColor = Date.now() + 500; send('BackgroundColor', c); }
+
+$('saber').onclick = () => { send('PowerOn', state.PowerOn !== true); navigator.vibrate?.(30); };
+$('sw').onclick = e => { const b = e.target.closest('button'); if (b) setColor(colors[b.dataset.i][1]); };
+$('hue').oninput = $('sat').oninput = () => { hs = [+$('hue').value % 360, $('sat').value / 100]; setColor(rgb(...hs)); };
+document.querySelectorAll('.pick').forEach(p => p.onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const {k, t} = p.dataset; if (p.dataset.n === 'Zvuk') delete state.fontname;
+  send(k, (state[k] + +b.dataset.d + state[t]) % state[t]);
+});
+$('fx').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const k = b.dataset.fx;
+  if (b.hasAttribute('aria-pressed')) send(k, state[k] !== true); else send(k, true, false);
+};
+document.querySelectorAll('[data-key]').forEach(i => i.oninput = () => {
+  const k = i.dataset.key; settle[k] = Date.now() + 500; send(k, i.type === 'checkbox' ? i.checked : +i.value);
+});
+let saved; $('save').onclick = () => { send('SaveCfg', true, false); $('save').textContent = 'Odoslané na uloženie'; clearTimeout(saved); saved = setTimeout(() => $('save').textContent = 'Uložiť do meča', 1800); };
+$('connect').onclick = () => { if (phase === 'failed' && device) link(false); else choose(false); };
+$('all').onclick = () => choose(true);
+$('cancel').onclick = $('off').onclick = stop;
+$('demo').onclick = $('demo2').onclick = () => {
+  demo = true;
+  state = {PowerOn:true, Power:87, BackgroundColor:[0,60,255], CurrentSoundPackageNo:0, TotalSoundPackage:18, CurrentLightEffect:0, TotalLightEffect:8, Volume:50, Brightness:80, IdleSleepTime:5, MotionControl:true, ClashOn:true};
+  setPhase('on'); scrollTo(0, 0);
+};
+async function copy(text, b){
+  const old = b.textContent;
+  try{ await navigator.clipboard.writeText(text); b.textContent = 'Skopírované'; }catch{ b.textContent = 'Nepodarilo sa, skopíruj ručne'; }
+  setTimeout(() => b.textContent = old, 1800);
+}
+$('copyurl').onclick = e => copy(location.href, e.target);
+$('copylog').onclick = e => copy(lines.join('\n'), e.target);
+
+/* meč po nečinnosti zaspí a zmizne z Bluetooth; opakovaný jas ho drží hore a nič nezmení */
+$('keep').checked = store.get('keep') !== '0';
+$('keep').onchange = () => store.set('keep', $('keep').checked ? '1' : '0');
+setInterval(() => { if (dataCh && $('keep').checked && Number.isFinite(state.Brightness)) send('Brightness', state.Brightness, false); }, 30000);
+
+/* po návrate do apky over spojenie */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || demo || !device || linking) return;
+  if (phase === 'on' && !device.gatt.connected){ close(); link(true); }
+});
+
+setPhase('idle');
+log(bt ? 'Bluetooth je k dispozícii' : 'Prehliadač nepodporuje Bluetooth');
+/* už povolený meč pripoj hneď po otvorení */
+(async () => {
+  try{
+    const id = store.get('saberId'), d = id && bt?.getDevices && (await bt.getDevices()).find(x => x.id === id);
+    if (d && phase === 'idle' && !linking && !demo){ use(d); link(true); $('title').textContent = 'Hľadám tvoj meč'; }
+  }catch(e){ log('Známe zariadenia: ' + e.message); }
+})();
+}
+</script>
+</body>
+</html>
