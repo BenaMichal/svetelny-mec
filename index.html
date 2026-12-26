@@ -3,87 +3,132 @@
 <head>
 <meta charset="utf-8">
 <title>Ovládač svetelného meča</title>
-<meta name="claude:search" content="Ovládač pre svetelné meče s doskou Xenopixel V3 cez Bluetooth. Zapína čepeľ, mení farbu, zvuk, efekty, jas a hlasitosť a po výpadku sa sám znova pripojí. Vľavo je veľká čepeľ s rukoväťou, vpravo ovládanie. Lightsaber remote, saber app.">
+<meta name="claude:search" content="Ovládač pre svetelné meče s doskou Xenopixel V3 cez Bluetooth. Zapína čepeľ, mení farbu, zvuk, efekty, jas a hlasitosť a po výpadku sa sám znova pripojí. Veľký animovaný meč stojí v krajine cudzej planéty, ktorá sa mení podľa farby čepele. Lightsaber remote, saber app.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@500;700;800&display=swap">
+<meta name="theme-color" content="#050609">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
-:root{color-scheme:dark;--blade:rgb(40 120 255);--bg:color-mix(in oklab,var(--blade) 20%,#101014);--panel:color-mix(in oklab,var(--blade) 26%,#1d1d23);--line:color-mix(in oklab,var(--blade) 35%,#4a4a52);--ink:#f6f5f2;--soft:#c9c8cd;--col:104px}
+:root{color-scheme:dark;--blade:rgb(0 60 255);--glow:color-mix(in oklab,var(--blade) 72%,#fff);--deck:color-mix(in oklab,var(--blade) 7%,#0b0c10);--key:color-mix(in oklab,var(--blade) 9%,#1c1e24);--line:color-mix(in oklab,var(--blade) 18%,#3b3e47);--ink:#f4f1ea;--soft:#b9bac2;--wipe:cubic-bezier(.7,0,.2,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.4 "Sofia Sans Condensed","Avenir Next Condensed",system-ui,sans-serif;overflow-x:clip;transition:background-color .4s}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{margin:0;background:#050609;color:var(--ink);font:450 16px/1.4 Archivo,"Franklin Gothic Medium",system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit}
-button{min-height:48px;border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:8px 12px;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.97)}
-button:disabled{opacity:.45;cursor:default}
+button{min-height:48px;border:0;border-radius:4px;background:var(--key);box-shadow:inset 0 1px #ffffff1f,inset 0 -2px #0007,0 0 0 1px var(--line);padding:8px 12px;cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .2s,background-color .3s}
+button:active{transform:translateY(2px);box-shadow:inset 0 2px 5px #000a,0 0 0 1px var(--glow)}
+button:disabled{opacity:.42;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
-#saber{position:fixed;z-index:1;left:env(safe-area-inset-left);top:0;bottom:0;width:var(--col);border:0;border-radius:0;background:none;padding:0}
-#saber:active{transform:none}
+#scene{position:fixed;inset:0;width:100%;height:100%}
+header{position:relative;z-index:2;display:flex;align-items:center;gap:12px;min-height:44px;padding:calc(10px + env(safe-area-inset-top)) 18px 0;text-shadow:0 1px 6px #000}
+#status{font-weight:700;margin-right:auto}
+#batt{display:flex;align-items:center;gap:8px;font-weight:650;font-variant-numeric:tabular-nums}
+#batt i{display:flex;gap:2px}#batt b{width:5px;height:15px;transform:skewX(-14deg);background:#ffffff38;transition:background-color .4s}#batt b.f{background:var(--ink)}#batt b.low{background:#ff5a3c}
+#stage{position:relative;flex:1;min-height:150px;touch-action:none}
+#saber{position:fixed;z-index:1;left:0;top:0;width:64px;height:210px;min-height:0;margin:-105px 0 0 -32px;border-radius:12px;background:none;box-shadow:none;padding:0;touch-action:none;transition:none;will-change:transform}
 #saber:disabled{opacity:1}
-#tube{position:absolute;left:50%;top:-20px;bottom:calc(206px + env(safe-area-inset-bottom));width:22px;margin-left:-11px;border-radius:11px 11px 0 0;background:#ffffff12}
-#beam{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--blade),#fff 32%,#fff 68%,var(--blade));box-shadow:0 0 10px 2px var(--blade),0 0 34px 8px var(--blade),0 0 80px 14px color-mix(in srgb,var(--blade) 55%,transparent);transform:scaleY(0);transform-origin:bottom;opacity:0;transition:transform .35s ease-in,opacity .05s .33s}
-.on #beam{transform:none;opacity:1;transition:transform .3s ease-out,opacity .05s}
-#hilt{position:absolute;left:50%;bottom:env(safe-area-inset-bottom);width:64px;height:210px;margin-left:-32px}
-#hilt .ring{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
-.on #hilt .lamp{fill:var(--blade)}
-main{margin-left:calc(var(--col) + env(safe-area-inset-left));max-width:560px;padding:calc(14px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom)) 4px}
-header{display:flex;justify-content:space-between;gap:12px;align-items:baseline;min-height:28px}
-#status{font-weight:700}#batt{white-space:nowrap}
-h1{font-size:40px;line-height:1.02;font-weight:800;margin:14px 0 8px;text-wrap:balance}
-h2{font-size:20px;font-weight:700;margin:26px 0 8px}
-p{margin:0 0 12px;color:var(--soft)}
-.go{width:100%;min-height:58px;background:var(--ink);color:#141418;border:0;font-weight:800;font-size:22px}
-.quiet{width:100%;margin-top:8px}
-.pick{display:grid;grid-template-columns:52px 1fr 52px;gap:6px;align-items:stretch}
-.pick output{display:grid;place-content:center;text-align:center;background:var(--panel);border-radius:6px;font-weight:700;line-height:1.15;padding:6px;overflow-wrap:anywhere}
-.pick small{display:block;font-weight:500;color:var(--soft);font-size:15px}
+#saber svg{display:block;width:100%;height:100%;filter:drop-shadow(0 6px 10px #000a)}
+#saber .ring{fill:none;stroke:var(--ink);stroke-width:2.6;stroke-linecap:round}
+#saber .lamp{transition:fill .3s}.on #saber .lamp{fill:var(--blade)}
+.ready #saber .lamp{animation:lamp 2s ease-in-out infinite}
+@keyframes lamp{50%{fill:var(--blade)}}
+main{position:relative;z-index:2;width:100%;max-width:620px;margin:0 auto;background:linear-gradient(color-mix(in oklab,var(--deck) 95%,transparent),var(--deck) 40%);clip-path:polygon(0 14px,14px 0,34% 0,calc(34% + 10px) 8px,calc(66% - 10px) 8px,66% 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%);padding:22px 18px calc(8px + env(safe-area-inset-bottom));transition:background-color .6s;animation:rise .7s var(--wipe) both}
+@keyframes rise{from{transform:translateY(100%)}}
+.intro #saber{animation:fade .8s 2.2s both}.intro main{animation-delay:2.3s}.intro header{animation:fade .6s 2.5s both}
+h1{font-size:34px;line-height:1.04;font-weight:850;font-stretch:118%;margin:4px 0 10px;text-wrap:balance}
+h1.w{animation:wipe .6s var(--wipe)}
+@keyframes wipe{from{clip-path:polygon(0 0,0 0,-30% 100%,-30% 100%)}to{clip-path:polygon(0 0,130% 0,100% 100%,0 100%)}}
+@keyframes fade{from{opacity:0}}
+h2{font-size:16px;font-weight:650;margin:0 0 7px;color:var(--soft)}
+p{margin:0 0 14px;color:var(--soft)}
+#start,#nobt{max-height:62vh;max-height:62dvh;overflow-y:auto;padding:2px 1px 8px}
+.go{position:relative;overflow:hidden;width:100%;min-height:58px;background:var(--ink);color:#0d0e12;box-shadow:inset 0 -3px #0003;font-weight:800;font-stretch:112%;font-size:19px}
+.go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,color-mix(in srgb,var(--glow) 65%,transparent) 50%,transparent 60%);transform:translateX(-100%);animation:sweep 3.6s 1s infinite}
+@keyframes sweep{35%,100%{transform:translateX(100%)}}
+.quiet{width:100%;margin-top:9px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#panes{height:282px;overflow-y:auto;overflow-x:hidden;margin:0 -4px;padding:4px 4px 10px;scrollbar-width:none}
+.pane.w{animation:wipe .45s var(--wipe)}
+nav{display:grid;grid-template-columns:repeat(4,1fr);position:relative;border-top:1px solid var(--line)}
+nav button{min-height:58px;background:none;box-shadow:none;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--soft);padding:8px 2px}
+nav button:active{box-shadow:none}
+nav button[aria-selected=true]{color:var(--ink)}
+nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transition:transform .35s var(--wipe)}
+nav button[aria-selected=true] svg{transform:translateY(-2px) scale(1.12);stroke:var(--glow)}
+#mark{position:absolute;top:-2px;left:0;width:25%;height:3px;transition:transform .4s var(--wipe);pointer-events:none}
+#mark::after{content:"";position:absolute;inset:0 16%;border-radius:2px;background:#fff;box-shadow:0 0 5px 1px var(--glow),0 0 14px 3px var(--blade)}
+.pick{display:grid;grid-template-columns:54px 1fr 54px;gap:7px;margin-bottom:14px}
+.pick output{position:relative;overflow:hidden;display:grid;place-content:center;text-align:center;background:#0007;box-shadow:inset 0 2px 8px #000,0 0 0 1px var(--line);border-radius:4px;font-weight:750;font-stretch:108%;line-height:1.2;padding:6px 8px;min-height:56px;overflow-wrap:anywhere}
+.pick output span{display:block}.pick output.n span{animation:next .34s var(--wipe)}.pick output.p span{animation:prev .34s var(--wipe)}
+@keyframes next{from{transform:translateX(70%);opacity:0}}@keyframes prev{from{transform:translateX(-70%);opacity:0}}
+.pick small{display:block;font-weight:450;font-stretch:100%;color:var(--soft);font-size:14px}
 .pick button{padding:0;display:grid;place-items:center}.pick svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.sw{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.sw button{min-height:46px;border:0;padding:0;background:var(--c)}
-.sw button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #17171c,0 0 0 3px #fff}
-label.r{display:grid;grid-template-columns:1fr auto;margin-top:12px}
-input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:pan-y}
-input[type=range]::-webkit-slider-runnable-track{height:12px;border-radius:6px;background:var(--track,var(--line))}
-input[type=range]::-moz-range-track{height:12px;border-radius:6px;background:var(--track,var(--line))}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-9px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 5px #0009}
-input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0}
+.sw{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;height:112px;margin-bottom:4px;align-items:end}
+.sw button{height:96px;background:none;box-shadow:none;padding:0;display:grid;place-items:center;transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+.sw svg{width:100%;max-width:38px;height:84px;overflow:visible;transition:filter .3s}
+.sw .c{fill:var(--c)}
+.sw button[aria-pressed=true]{transform:translateY(-12px)}
+.sw button[aria-pressed=true] svg{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 13px var(--c));animation:hover 3s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-4px)}}
+label.r{display:grid;grid-template-columns:1fr auto;margin-top:4px;font-weight:600}
+label.r span{font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;height:44px;background:none;margin:0;touch-action:pan-y;--fill:linear-gradient(90deg,var(--blade),var(--glow)) 0/var(--p,0%) 100% no-repeat #0009}
+input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:3px;background:var(--track,var(--fill));box-shadow:0 0 0 1px var(--line)}
+input[type=range]::-moz-range-track{height:14px;border-radius:3px;background:var(--track,var(--fill));box-shadow:0 0 0 1px var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:36px;margin-top:-11px;border-radius:4px;background:linear-gradient(90deg,#8b8d95,#f3f3f4 30%,#d5d6da 46%,#33353c 47%,#33353c 53%,#d5d6da 54%,#8b8d95);box-shadow:0 2px 8px #000c}
+input[type=range]::-moz-range-thumb{width:24px;height:36px;border:0;border-radius:4px;background:linear-gradient(90deg,#8b8d95,#f3f3f4 30%,#d5d6da 46%,#33353c 47%,#33353c 53%,#d5d6da 54%,#8b8d95)}
 #hue{--track:linear-gradient(90deg,red,#ff0,lime,cyan,blue,#f0f,red)}
 #sat{--track:linear-gradient(90deg,#fff,var(--pure,blue))}
-.fx{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
-.fx button{min-height:56px;font-weight:700}
-.fx button:last-child{grid-column:1/-1}
-.fx button[aria-pressed=true]{background:var(--ink);color:#141418}
-.chk{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:48px;border-top:1px solid var(--line)}
-.chk input{width:26px;height:26px;accent-color:#fff;flex:none}
-details{margin-top:24px;border-top:1px solid var(--line)}summary{min-height:48px;padding:12px 0;font-weight:700;cursor:pointer}
+.fx{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.fx button{grid-column:span 2;min-height:118px;font-weight:700;font-size:15px;display:grid;justify-items:center;align-content:center;gap:8px;padding:6px 2px}
+.fx button:nth-child(n+4){grid-column:span 3}
+.fx svg{width:42px;height:42px;fill:none;stroke:var(--glow);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.fx button:active svg{animation:hit .3s}
+@keyframes hit{40%{transform:scale(1.35) rotate(-8deg)}}
+.fx button[aria-pressed=true]{background:color-mix(in oklab,var(--blade) 55%,#15171c);box-shadow:inset 0 0 22px var(--blade),0 0 0 2px var(--glow)}
+.fx button[aria-pressed=true] svg{stroke:#fff;animation:buzz .16s infinite}
+@keyframes buzz{50%{transform:translate(1px,-1px)}}
+.note{font-size:15px;text-align:center;margin:12px 0 0}
+.chk{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;border-top:1px solid var(--line)}
+.chk input{appearance:none;-webkit-appearance:none;position:relative;flex:none;width:54px;height:30px;margin:0;border-radius:4px;background:#0009;box-shadow:inset 0 0 0 1px var(--line);transition:background-color .25s;cursor:pointer}
+.chk input::after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:3px;background:linear-gradient(#f3f3f4,#a5a7ae);transition:transform .25s var(--wipe)}
+.chk input:checked{background:color-mix(in oklab,var(--blade) 68%,#26282f);box-shadow:inset 0 0 0 1px var(--glow),0 0 12px var(--blade)}.chk input:checked::after{transform:translateX(24px)}
+#save{min-height:44px;background:var(--ink);color:#0d0e12;font-weight:750;text-shadow:none;padding:6px 14px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+details{margin-top:12px;border-top:1px solid var(--line)}summary{min-height:48px;padding:13px 0;font-weight:650;cursor:pointer}
 ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{color:var(--ink)}
-#log{font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:#0006;padding:10px;border-radius:6px;margin:0 0 8px}
-@media(min-width:700px){:root{--col:220px}main{padding-left:24px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#log{font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;background:#0008;padding:10px;border-radius:4px;margin:0 0 8px;-webkit-user-select:text;user-select:text}
+#intro{position:fixed;inset:0;z-index:3;display:none;place-content:center;padding:36px;color:#5fd3ea;font-size:25px;line-height:1.35;font-weight:500;pointer-events:none}
+.intro #intro{display:grid;animation:long 2.6s both}
+@keyframes long{0%,100%{opacity:0}22%,76%{opacity:1}}
+@media(max-height:720px){#panes{height:236px}.fx button{min-height:98px}.sw{height:96px}.sw button{height:82px}.sw svg{height:70px}h1{font-size:29px}}
+@media(max-height:520px) and (min-width:640px){body{display:grid;grid-template:auto 1fr/1fr minmax(320px,46%)}header{grid-column:1}#stage{grid-column:1;grid-row:2}main{grid-column:2;grid-row:1/3;align-self:end;padding-top:14px}#panes{height:calc(100dvh - 100px)}#start,#nobt{max-height:96dvh}}
+.calm *,.calm *::after{animation:none!important;transition:none!important}
 </style>
 </head>
 <body>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div id="intro">Pred dávnymi časmi v ďalekej, ďalekej galaxii…</div>
+<header><span id="status" role="status">Nepripojený</span><button id="save" hidden>Uložiť do meča</button><span id="batt" hidden><i aria-hidden="true"></i><span></span></span></header>
+<div id="stage"></div>
 <button id="saber" disabled aria-label="Zapnúť čepeľ" aria-pressed="false">
-  <span id="tube"><span id="beam"></span></span>
-  <svg id="hilt" viewBox="0 0 64 210" aria-hidden="true">
-    <defs><linearGradient id="m"><stop offset="0" stop-color="#4b4c52"/><stop offset=".3" stop-color="#e4e4e6"/><stop offset=".55" stop-color="#96979d"/><stop offset="1" stop-color="#2e2f34"/></linearGradient><linearGradient id="k"><stop offset="0" stop-color="#0c0c0e"/><stop offset=".35" stop-color="#55565c"/><stop offset="1" stop-color="#09090b"/></linearGradient></defs>
-    <path d="M14 0h36l4 14-5 8H15l-5-8z" fill="url(#m)"/><path d="M18 22h28v14H18z" fill="url(#k)"/>
-    <path d="M10 36h44v62H10z" fill="url(#m)"/><circle cx="32" cy="67" r="19" fill="#17171b"/><circle class="lamp" cx="32" cy="67" r="15" fill="#34353b"/>
-    <path class="ring" d="M27.5 61a8 8 0 1 0 9 0M32 57v9"/>
-    <path d="M13 98h38v84H13z" fill="url(#k)"/><path d="M11 104h42v8H11zM11 120h42v8H11zM11 136h42v8H11zM11 152h42v8H11zM11 168h42v8H11z" fill="url(#m)"/>
-    <path d="M9 182h46v16l-6 12H15l-6-12z" fill="url(#m)"/>
+  <svg viewBox="0 0 64 210" aria-hidden="true">
+    <defs><linearGradient id="m"><stop offset="0" stop-color="#3c3d43"/><stop offset=".22" stop-color="#f1f1f2"/><stop offset=".4" stop-color="#a3a4aa"/><stop offset=".72" stop-color="#5a5b61"/><stop offset=".9" stop-color="#b9bac0"/><stop offset="1" stop-color="#2a2b30"/></linearGradient><linearGradient id="k"><stop offset="0" stop-color="#050506"/><stop offset=".28" stop-color="#5b5c63"/><stop offset=".6" stop-color="#17171a"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="g"><stop offset="0" stop-color="#5a3a12"/><stop offset=".25" stop-color="#f0cd85"/><stop offset=".6" stop-color="#a8772f"/><stop offset="1" stop-color="#4a2f0e"/></linearGradient></defs>
+    <path d="M16 0h28l8 10v12l-6 6H18l-6-6V6z" fill="url(#m)"/><path d="M12 12h40v3H12z" fill="#0008"/>
+    <path d="M20 28h24v14H20z" fill="url(#k)"/><path d="M20 32h24v3H20zM20 38h24v2H20z" fill="url(#g)"/>
+    <path d="M12 42h40l3 6v46l-3 5H12l-3-5V48z" fill="url(#m)"/><path d="M9 90h46v4H9z" fill="url(#g)"/>
+    <circle cx="32" cy="68" r="19" fill="#0e0e11"/><circle class="lamp" cx="32" cy="68" r="15" fill="#2c2d33"/><path class="ring" d="M27.5 62a8 8 0 1 0 9 0M32 58v9"/>
+    <path d="M14 99h36v82H14z" fill="url(#k)"/><path d="M12 105h7v70h-7zM23 105h7v70h-7zM34 105h7v70h-7zM45 105h7v70h-7z" fill="url(#m)"/>
+    <path d="M10 181h44v7H10z" fill="url(#g)"/><path d="M10 188h44v8l-7 10H17l-7-10z" fill="url(#m)"/><path d="M27 206h10v4H27z" fill="url(#k)"/>
   </svg>
 </button>
 <main>
-  <header><span id="status" role="status">Nepripojený</span><span id="batt"></span></header>
-
   <section id="start">
     <h1 id="title">Pripoj svoj meč</h1>
     <p id="hint">Zobuď meč tlačidlom na rukoväti a úplne zavri apku Xeno, aby meč nedržala obsadený.</p>
     <button class="go" id="connect">Pripojiť meč</button>
     <button class="quiet" id="cancel" hidden>Zrušiť</button>
-    <button class="quiet" id="all">Meč nie je v zozname</button>
-    <button class="quiet" id="demo">Vyskúšať bez meča</button>
+    <div class="two"><button class="quiet" id="all">Meč nie je v zozname</button><button class="quiet" id="demo">Vyskúšať bez meča</button></div>
     <details id="help"><summary>Keď sa nechce pripojiť</summary><ol>
       <li>Zavri apku Xeno potiahnutím nahor v prepínači apiek.</li>
       <li>V Nastaveniach iPhonu otvor Bluetooth. Ak tam je meč, ťukni na i a daj Zabudnúť zariadenie.</li>
@@ -94,26 +139,26 @@ ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{co
   <section id="nobt" hidden>
     <h1>Otvor ma v Bluefy</h1>
     <p>Tento prehliadač nevie ovládať Bluetooth. Safari ani Chrome na iPhone to nedovoľujú.</p>
-    <ol><li>Nainštaluj si zadarmo prehliadač <a href="https://apps.apple.com/app/id1492822055">Bluefy z App Store</a>.</li><li>Skopíruj adresu tejto stránky a otvor ju v Bluefy.</li><li>Povoľ Bluefy prístup k Bluetooth.</li></ol>
-    <p>Na Androide stačí Chrome.</p>
+    <ol><li>Nainštaluj si zadarmo prehliadač <a href="https://apps.apple.com/app/id1492822055">Bluefy z App Store</a>.</li><li>Skopíruj adresu tejto stránky a otvor ju v Bluefy.</li><li>Povoľ Bluefy prístup k Bluetooth. Na Androide stačí Chrome.</li></ol>
     <button class="go" id="copyurl">Kopírovať adresu</button>
     <button class="quiet" id="demo2">Vyskúšať bez meča</button>
   </section>
 
   <section id="ctl" hidden>
-    <h2 style="margin-top:14px">Zvuk</h2><div class="pick" data-k="CurrentSoundPackageNo" data-t="TotalSoundPackage" data-n="Zvuk"></div>
-    <h2>Farba čepele</h2><div class="sw" id="sw"></div>
-    <label class="r">Odtieň<input type="range" id="hue" min="0" max="360"></label>
-    <label class="r">Sýtosť<input type="range" id="sat" min="0" max="100"></label>
-    <h2>Efekt čepele</h2><div class="pick" data-k="CurrentLightEffect" data-t="TotalLightEffect" data-n="Efekt"></div>
-    <h2>Súboj</h2><div class="fx" id="fx"></div>
-    <div id="sliders" style="margin-top:20px"></div>
-    <button class="go" id="save" style="margin-top:14px">Uložiť do meča</button>
-    <details id="more"><summary>Nastavenia</summary><div id="opts"></div>
-      <label class="chk">Držať meč hore, kým je apka otvorená<input type="checkbox" id="keep"></label>
-      <button class="quiet" id="off">Odpojiť</button></details>
+    <div id="panes">
+      <div class="pane" id="p0" role="tabpanel"><div class="sw" id="sw"></div>
+        <label class="r">Odtieň<input type="range" id="hue" min="0" max="360"></label>
+        <label class="r">Sýtosť<input type="range" id="sat" min="0" max="100"></label></div>
+      <div class="pane" id="p1" role="tabpanel" hidden><h2>Zvuk meča</h2><div class="pick" data-k="CurrentSoundPackageNo" data-t="TotalSoundPackage" data-n="Zvuk"></div>
+        <h2>Efekt čepele</h2><div class="pick" data-k="CurrentLightEffect" data-t="TotalLightEffect" data-n="Efekt"></div><div id="sliders"></div></div>
+      <div class="pane" id="p2" role="tabpanel" hidden><div class="fx" id="fx"></div><p class="note" id="fxnote">Najprv zapni čepeľ tlačidlom na rukoväti.</p></div>
+      <div class="pane" id="p3" role="tabpanel" hidden><div id="opts"></div>
+        <label class="chk">Držať meč hore, kým je apka otvorená<input type="checkbox" id="keep"></label>
+        <label class="chk">Animácie<input type="checkbox" id="anim"></label>
+        <button class="quiet" id="save2">Uložiť do meča</button><button class="quiet" id="off">Odpojiť</button><div id="diaghere"></div></div>
+    </div>
+    <nav role="tablist" id="tabs"><span id="mark"></span></nav>
   </section>
-
   <details id="diag"><summary>Záznam spojenia</summary><pre id="log"></pre><button id="copylog">Kopírovať záznam</button></details>
 </main>
 <script>
@@ -273,9 +318,11 @@ async function choose(all){
 }
 
 /* ---- odosielanie: pri posúvaní jazdca ide do meča vždy len najnovšia hodnota ---- */
+const live = ['PowerOn','Lockup','Drag'];    // toto sa do pamäte meča neukladá
 const queue = new Map(); let pumping = false;
 function send(key, value, show = true){
   if (show){ state[key] = value; render(); }
+  if (show && !live.includes(key)) dirty(true);
   if (demo) return;
   if (!dataCh) return;
   queue.set(key, value); pump();
@@ -300,13 +347,222 @@ function message([type, body]){
   if (type === 4){ log('Meč hlási chybu: ' + JSON.stringify(body)); return; }
   if (type !== 3) return;
   for (const [k, v] of Object.entries(body)) if (!(settle[k] > Date.now())) state[k] = v;
+  for (const k of ['Clash','Blaster','Force']) if (body[k] === true) scene.fx(k);
   if ('HandShake' in body) onHand?.();
   render();
 }
 
+/* ---- scéna: vesmír pri pripájaní, krajina podľa farby čepele, meč a efekty ---- */
+const scene = (() => {
+  const cv = $('scene'), g = cv.getContext('2d'), hilt = $('saber'), TAU = Math.PI * 2;
+  const rnd = (a, b) => a + Math.random() * (b - a), mix = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  let W = 0, H = 0, D = 1, calm = false, last = 0, now = 0, raf = 0;
+  let px = 0, py = 0, tx = 0, ty = 0, floor = 0, size = 1, ang = 0, vel = 0, hand = null, ext = 0, lit = false, lift = 0;
+  let warp = 0, flash = 0, flashC = '255,255,255', shake = 0, trail = [], sparks = [], bolts = [], rings = [], stars = [], motes = [];
+  let cur = null, next = null, wipe = 0, land = 0, blade = [0,60,255];
+
+  function noise(seed){ return () => (seed = (seed * 16807) % 2147483647) / 2147483647; }
+  function sheet(paint){
+    const c = document.createElement('canvas'), w = W + 80; c.width = w * D; c.height = H * D;
+    const x = c.getContext('2d'); x.scale(D, D); paint(x, w, H); return c;
+  }
+  function sky(x, w, h, stops){ const l = x.createLinearGradient(0, 0, 0, h * .62); stops.forEach(([p, c]) => l.addColorStop(p, c)); x.fillStyle = l; x.fillRect(0, 0, w, h); }
+  function dots(x, w, h, r, n, top){ for (let i = 0; i < n; i++){ const y = r() ** 1.6 * top; x.globalAlpha = (1 - y / top) * (.3 + r() * .7); x.fillStyle = '#fff'; const s = .5 + r() * 1.3; x.fillRect(r() * w, y, s, s); } x.globalAlpha = 1; }
+  function ball(x, cx, cy, r, a, b, halo){
+    const o = x.createRadialGradient(cx, cy, r * .6, cx, cy, r * 5); o.addColorStop(0, halo); o.addColorStop(1, 'transparent'); x.fillStyle = o; x.fillRect(cx - r * 5, cy - r * 5, r * 10, r * 10);
+    const l = x.createLinearGradient(0, cy - r, 0, cy + r); l.addColorStop(0, a); l.addColorStop(1, b); x.fillStyle = l; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill();
+  }
+  function ridge(x, w, h, base, amp, step, r, a, b, smooth){
+    const pts = []; for (let i = -step; i <= w + step * 2; i += step) pts.push([i + (smooth ? 0 : (r() - .5) * step * .8), base - r() * amp]);
+    const l = x.createLinearGradient(0, base - amp, 0, base + h * .25); l.addColorStop(0, a); l.addColorStop(1, b); x.fillStyle = l;
+    x.beginPath(); x.moveTo(pts[0][0], h); x.lineTo(...pts[0]);
+    for (let i = 1; i < pts.length; i++) smooth ? x.quadraticCurveTo(...pts[i-1], (pts[i-1][0] + pts[i][0]) / 2, (pts[i-1][1] + pts[i][1]) / 2) : x.lineTo(...pts[i]);
+    x.lineTo(w + step * 2, h); x.fill(); return pts;
+  }
+  /* každá krajina: obloha, popredie a poletujúce častice */
+  const lands = {
+    pust: {sky(x, w, h){ const r = noise(7); sky(x, w, h, [[0,'#120c26'],[.42,'#4a2348'],[.72,'#b5503f'],[1,'#f4b268']]); dots(x, w, h, r, 130, h * .3);
+        ball(x, w * .72, h * .335, h * .034, '#fff3d2', '#ffc877', '#ffb15a66'); ball(x, w * .86, h * .385, h * .024, '#ffd9b0', '#ff7d4a', '#ff6a3a55'); },
+      ground(x, w, h){ const r = noise(21); ridge(x, w, h, h * .47, h * .035, 46, r, '#7a3a44', '#5a2a3a'); ridge(x, w, h, h * .52, h * .05, 130, r, '#a45642', '#4d2530', true); ridge(x, w, h, h * .6, h * .07, 170, r, '#5e2f36', '#1c0f1a', true);
+        const s = x.createLinearGradient(0, h * .55, 0, h * .66); /* vlhkostný strážca na obzore */ x.fillStyle = '#2b1624'; const m = w * .17; x.fillRect(m, h * .42, 5, h * .12); x.fillRect(m - 5, h * .44, 15, 3); x.fillRect(m - 7, h * .455, 19, 3); x.fillRect(m + 1, h * .395, 2, h * .03); x.beginPath(); x.arc(m + 34, h * .53, 19, Math.PI, 0); x.fill(); },
+      mote: () => ({x: rnd(0, W), y: rnd(H * .3, H * .7), vx: rnd(14, 46), vy: rnd(-3, 3), s: rnd(.8, 2), c: '255,205,150', a: .5})},
+    lava: {sky(x, w, h){ sky(x, w, h, [[0,'#0c0304'],[.4,'#3a0a08'],[.75,'#a32a10'],[1,'#ff8a35']]); const r = noise(5);
+        for (let i = 0; i < 26; i++){ x.globalAlpha = .1; x.fillStyle = r() > .5 ? '#000' : '#7a1a0c'; x.beginPath(); x.ellipse(r() * w, r() * h * .36, 60 + r() * 130, 12 + r() * 26, 0, 0, TAU); x.fill(); } x.globalAlpha = 1; },
+      ground(x, w, h){ const r = noise(13); ridge(x, w, h, h * .47, h * .15, 58, r, '#3d0f0e', '#8a2410');
+        x.strokeStyle = '#ff9a3c'; x.lineCap = 'round'; for (const f of [.2, .63, .88]){ let a = w * f, y = h * .4; x.beginPath(); x.moveTo(a, y); while (y < h * .56){ a += (r() - .5) * 18; y += 9; x.lineTo(a, y); } x.globalAlpha = .25; x.lineWidth = 9; x.stroke(); x.globalAlpha = 1; x.lineWidth = 2.4; x.stroke(); }
+        const l = x.createLinearGradient(0, h * .53, 0, h * .62); l.addColorStop(0, '#ffd070'); l.addColorStop(1, '#d63a0c'); x.fillStyle = l; x.fillRect(0, h * .535, w, h * .1);
+        ridge(x, w, h, h * .6, h * .07, 40, r, '#1c0808', '#080304'); },
+      mote: () => ({x: rnd(0, W), y: rnd(H * .1, H * .7), vx: rnd(-14, 14), vy: rnd(-70, -24), s: rnd(1, 2.6), c: '255,150,60', a: .95, tw: 1})},
+    mociar: {sky(x, w, h){ sky(x, w, h, [[0,'#020a09'],[.45,'#0c2a24'],[.8,'#2f5f4a'],[1,'#7fa27a']]); ball(x, w * .7, h * .27, h * .045, '#d8ecc8', '#7fae8a', '#a5d6a045'); },
+      ground(x, w, h){ const r = noise(31);
+        for (const [n, c, tw] of [[9,'#15382f',9],[7,'#0a211c',15],[4,'#04100e',24]]) for (let i = 0; i < n; i++){
+          const a = (i + r() * .9) / n * w, k = tw * (.7 + r() * .7), b = (r() - .5) * 60; x.fillStyle = c; x.beginPath(); x.moveTo(a - k * 1.9, h * .62); x.quadraticCurveTo(a - k * .5, h * .5, a + b - k * .5, -5); x.lineTo(a + b + k * .5, -5); x.quadraticCurveTo(a + k * .5, h * .5, a + k * 2.1, h * .62); x.fill();
+          x.strokeStyle = c; x.lineWidth = 1.6; for (let j = 0; j < 3; j++){ const q = a + (r() - .5) * 90, y = r() * h * .16; x.beginPath(); x.moveTo(a + b * .8, y); x.quadraticCurveTo(q, y - 8, q, y + 40 + r() * 70); x.stroke(); } }
+        const f = x.createLinearGradient(0, h * .43, 0, h * .66); f.addColorStop(0, 'transparent'); f.addColorStop(.55, '#6f9c8055'); f.addColorStop(1, '#0a1f1a'); x.fillStyle = f; x.fillRect(0, h * .43, w, h * .57); },
+      mote: () => ({x: rnd(0, W), y: rnd(H * .15, H * .6), vx: rnd(-9, 9), vy: rnd(-8, 8), s: rnd(1.4, 2.8), c: '200,255,150', a: .9, tw: 1})},
+    lad: {sky(x, w, h){ const r = noise(3); sky(x, w, h, [[0,'#050d1a'],[.45,'#1b4560'],[.8,'#6ba4b8'],[1,'#dff0f0']]); dots(x, w, h, r, 150, h * .3); ball(x, w * .76, h * .15, h * .05, '#dcebf0', '#5d879c', '#bfe6f530');
+        x.globalCompositeOperation = 'lighter'; for (let i = 0; i < 240; i++){ const a = i / 240 * w, y = h * (.15 + .035 * Math.sin(i * .048) + .018 * Math.sin(i * .125)), l = x.createLinearGradient(0, y - h * .1, 0, y); l.addColorStop(0, 'transparent'); l.addColorStop(1, '#4fe0c02c'); x.fillStyle = l; x.fillRect(a, y - h * .1, w / 240, h * .1); } x.globalCompositeOperation = 'source-over'; },
+      ground(x, w, h){ const r = noise(17); ridge(x, w, h, h * .47, h * .13, 52, r, '#8fbccb', '#c4dfe6'); ridge(x, w, h, h * .53, h * .1, 74, r, '#3f7189', '#7fb0c0'); ridge(x, w, h, h * .6, h * .05, 150, r, '#dcecf0', '#33586b', true); },
+      mote: () => ({x: rnd(0, W), y: rnd(0, H * .7), vx: rnd(-55, -18), vy: rnd(26, 64), s: rnd(1, 2.8), c: '255,255,255', a: .85})},
+    mesto: {sky(x, w, h){ const r = noise(9); sky(x, w, h, [[0,'#07040f'],[.45,'#291345'],[.8,'#8a3672'],[1,'#f08a78']]); dots(x, w, h, r, 90, h * .22); ball(x, w * .24, h * .17, h * .036, '#f6d8ee', '#a86aa8', '#e6a0ff30'); },
+      ground(x, w, h){ const r = noise(27); for (const [n, c, lo, hi] of [[17,'#5b2a5e',.13,.27],[11,'#301640',.1,.32],[7,'#120819',.02,.2]]) for (let i = 0; i < n; i++){
+          const bw = w / n * (.6 + r() * .6), a = i / n * w, t = h * (.56 - lo - r() * (hi - lo)); x.fillStyle = c; x.beginPath(); x.moveTo(a, h); x.lineTo(a, t + 16); x.lineTo(a + bw * .28, t); x.lineTo(a + bw * .72, t); x.lineTo(a + bw, t + 16); x.lineTo(a + bw, h); x.fill(); x.fillRect(a + bw * .48, t - 26 - r() * 26, 2, 54);
+          x.fillStyle = r() > .4 ? '#ffd9a0' : '#a8d8ff'; for (let y = t + 24; y < h * .62; y += 9) for (let q = a + 5; q < a + bw - 5; q += 7) if (r() > .72){ x.globalAlpha = .25 + r() * .6; x.fillRect(q, y, 2.4, 3.4); } x.globalAlpha = 1; } },
+      mote: i => { const k = i % 5, d = k % 2 ? 1 : -1; return {x: rnd(0, W), y: H * (.2 + k * .05) + rnd(-2, 2), vx: d * rnd(55, 80) * (1 + k * .25), vy: 0, s: 1.6 + k * .25, c: d > 0 ? '255,120,100' : '255,240,200', a: .95, len: 9}; }}
+  };
+  function pickLand([r, gg, b]){ const [h, s] = hsv([r, gg, b]); return s < .2 ? 'lad' : h < 40 || h > 330 ? 'lava' : h < 75 ? 'pust' : h < 165 ? 'mociar' : h < 212 ? 'lad' : h < 255 ? 'pust' : 'mesto'; }
+  function make(name){ const l = lands[name]; return {name, sky: sheet(l.sky), ground: sheet(l.ground)}; }
+  function fillMotes(){ motes = cur ? Array.from({length: 44}, (_, i) => lands[cur.name].mote(i)) : []; }
+
+  function layout(){
+    const w = innerWidth, h = innerHeight, s = $('stage').getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    if (w !== W || Math.abs(h - H) > 1 || d !== D){
+      const big = w !== W || Math.abs(h - H) > 90; W = w; H = h; D = d; cv.width = W * D; cv.height = H * D;
+      if (big){ stars = Array.from({length: 240}, () => ({x: rnd(-1, 1), y: rnd(-1, 1), z: rnd(.05, 1)})); if (cur) cur = make(cur.name); if (next) next = make(next.name); if (cur) fillMotes(); }
+    }
+    size = clamp(s.height * .42 / 210, .62, 1); floor = s.bottom; tx = s.left + s.width * .36; ty = s.bottom - 105 * size - 12;
+    if (!px || calm){ px = tx; py = ty; }
+    kick();
+  }
+
+  const at = d => [px + Math.sin(ang) * d, py - Math.cos(ang) * d];
+  const root = () => 101 * size;
+  const reach = () => (py * 1.04) * ext;
+  const rgbs = c => c.join(',');
+  function burst(x, y, n, c, pow = 1, dir = null){ if (calm) return; for (let i = 0; i < n && sparks.length < 260; i++){ const a = dir === null ? rnd(0, TAU) : dir + rnd(-.7, .7), v = rnd(60, 430) * pow; sparks.push({x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60 * pow, t: rnd(.25, .8), l: .8, c}); } }
+
+  function saberLine(x0, y0, a, len, c, w = 1){
+    const x1 = x0 + Math.sin(a) * len, y1 = y0 - Math.cos(a) * len, f = calm ? 1 : .9 + Math.random() * .16; g.lineCap = 'round';
+    const line = (lw, s) => { g.lineWidth = lw * w; g.strokeStyle = s; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); };
+    if (Math.min(...c) > 150) c = [120,175,255];   // biela čepeľ má chladnú žiaru, inak by splynula
+    g.globalCompositeOperation = 'lighter';
+    for (const [lw, al] of [[112,.022],[96,.026],[80,.032],[66,.04],[53,.055],[42,.08],[32,.13],[24,.24]]) line(lw * f, `rgba(${rgbs(c)},${al * f})`);
+    g.globalCompositeOperation = 'source-over'; line(17, `rgb(${rgbs(c)})`); line(13, `rgb(${rgbs(c.map(v => Math.round(mix(v, 255, .62))))})`); line(9, '#fff');
+  }
+  function drawLand(l){ const s = clamp(ang * 16, -20, 20); g.drawImage(l.sky, -40 - s * .4, 0, W + 80, H); g.drawImage(l.ground, -40 - s * 1.6, 0, W + 80, H); }
+
+  function space(dt){
+    const l = g.createLinearGradient(0, 0, 0, H); l.addColorStop(0, '#03040a'); l.addColorStop(1, '#0a0f22'); g.fillStyle = l; g.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H * .3, sp = calm ? 0 : .012 + warp * warp * 1.5, F = Math.max(W, H) * .55;
+    if (warp < .98){ // planéta, od ktorej odlietaš
+      const r = W * .62 * (1 - warp * .5), ox = W * .98, oy = H * .1 + warp * 60; g.globalAlpha = 1 - warp;
+      const p = g.createRadialGradient(ox - r * .5, oy + r * .1, r * .1, ox, oy, r); p.addColorStop(0, '#d9a878'); p.addColorStop(.5, '#8a5648'); p.addColorStop(.92, '#1d1526'); p.addColorStop(1, '#0a0a16'); g.fillStyle = p; g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.fill();
+      g.save(); g.clip(); g.fillStyle = '#ffffff12'; for (let i = -5; i < 6; i++) g.fillRect(ox - r, oy + i * r * .19 + Math.sin(i * 2.3) * 6, r * 2, r * (.03 + .03 * Math.abs(Math.sin(i * 5)))); g.restore(); g.globalAlpha = 1;
+    }
+    g.lineCap = 'round';
+    for (const s of stars){
+      const z0 = s.z; s.z -= sp * dt; if (s.z < .02){ s.z = 1; s.x = rnd(-1, 1); s.y = rnd(-1, 1); continue; }
+      const x = cx + s.x / s.z * F * .5, y = cy + s.y / s.z * F * .5; if (x < -300 || x > W + 300 || y < -300 || y > H + 300){ s.z = 1; continue; }
+      const zt = Math.min(1.2, z0 + warp * warp * .22), b = clamp(1.25 - s.z, .2, 1);
+      g.strokeStyle = warp > .3 ? `rgba(${170 + 60 * b | 0},${215 + 30 * b | 0},255,${b})` : `rgba(255,255,255,${b})`; g.lineWidth = clamp(1.5 / s.z * .5, .7, 2.6);
+      g.beginPath(); g.moveTo(cx + s.x / zt * F * .5, cy + s.y / zt * F * .5); g.lineTo(x + .1, y); g.stroke();
+    }
+    if (warp > .2){ const o = g.createRadialGradient(cx, cy, 0, cx, cy, W * .7); o.addColorStop(0, `rgba(190,225,255,${.5 * warp})`); o.addColorStop(1, 'transparent'); g.fillStyle = o; g.fillRect(0, 0, W, H); }
+  }
+
+  function frame(t){
+    raf = 0; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; now += dt;
+    const on = phase === 'on', fly = phase === 'linking' || phase === 'again';
+    const want = on && state.PowerOn === true;
+    if (want !== lit){ lit = want; if (lit && !calm){ flash = .34; flashC = rgbs(blade); shake = 5; const [x, y] = at(root()); burst(x, y, 16, rgbs(blade), .7); } }
+    const lock = lit && state.Lockup === true, drag = lit && state.Drag === true;
+    if (calm){ ext = lit ? 1 : 0; warp = 0; land = on ? 1 : 0; ang = on ? .24 : .5; px = tx; py = ty; if (next){ cur = next; next = null; } trail = []; sparks = []; bolts = []; rings = []; motes = []; flash = shake = lift = 0; }
+    else {
+      ext = clamp(ext + (lit ? dt / .3 : -dt / .38), 0, 1);
+      warp = clamp(warp + (fly ? dt * .9 : -dt * 3), 0, 1);
+      land = clamp(land + (on ? dt / .8 : -dt / .6), 0, 1);
+      px += (tx - px) * Math.min(1, dt * 7); py += (ty - py) * Math.min(1, dt * 7);
+      const rest = drag ? 1.95 : lock ? .1 + Math.sin(now * 23) * .012 : on ? .24 + Math.sin(now * .9) * .025 : fly ? .24 + Math.sin(now * 31) * .012 : .5 + Math.sin(now * .55) * .22;
+      const goal = hand !== null ? hand : rest; vel += ((goal - ang) * (hand !== null ? 190 : 62) - vel * (hand !== null ? 21 : 9.5)) * dt; ang += vel * dt;
+      flash = Math.max(0, flash - dt * 1.5); shake = Math.max(0, shake - dt * 26); lift = Math.max(0, lift - dt * .9);
+    }
+    g.setTransform(D, 0, 0, D, 0, 0);
+    const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0, up = Math.sin(lift * Math.PI) * 26 + (on || calm ? 0 : Math.sin(now * 1.1) * 7);
+    g.translate(sx, sy); py -= up;
+
+    if (land < 1) space(dt);
+    if (land > 0 && cur){
+      const cut = (k, f) => { g.save(); g.beginPath(); const x = mix(-W * .45, W * 1.05, k); g.moveTo(-20, -20); g.lineTo(x + W * .4, -20); g.lineTo(x, H + 20); g.lineTo(-20, H + 20); g.clip(); f(); g.restore();
+        if (k > 0 && k < 1){ g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${rgbs(blade)},.55)`; g.lineWidth = 12; g.beginPath(); g.moveTo(x + W * .4, -20); g.lineTo(x, H + 20); g.stroke(); g.globalCompositeOperation = 'source-over'; } };
+      const ease = k => k * k * (3 - 2 * k);
+      land < 1 ? cut(ease(land), () => drawLand(cur)) : drawLand(cur);
+      if (next){ wipe += dt / .7; cut(ease(Math.min(1, wipe)), () => drawLand(next)); if (wipe >= 1){ cur = next; next = null; fillMotes(); const w = pickLand(blade); if (w !== cur.name) go(w); } }
+      g.globalAlpha = land;
+      for (const m of motes){
+        const push = lift > .3 ? 5 : 1; m.x += m.vx * dt * push; m.y += (m.vy + (m.tw ? Math.sin(now * 2 + m.x * .05) * 8 : 0)) * dt;
+        if (m.x < -20) m.x = W + 15; if (m.x > W + 20) m.x = -15; if (m.y < -10) m.y = H * .7; if (m.y > H * .72) m.y = -5;
+        g.fillStyle = `rgba(${m.c},${m.a * (m.tw ? .35 + .65 * Math.abs(Math.sin(now * 1.7 + m.s * 40)) : 1)})`;
+        if (m.len) g.fillRect(m.x, m.y, m.len, m.s); else { g.beginPath(); g.arc(m.x, m.y, m.s, 0, TAU); g.fill(); }
+      }
+      g.globalAlpha = 1;
+      const v = g.createLinearGradient(0, 0, 0, 110); v.addColorStop(0, '#0009'); v.addColorStop(1, 'transparent'); g.fillStyle = v; g.fillRect(-20, -20, W + 40, 130);
+    }
+
+    const len = reach();
+    if (len > 2){
+      const [bx, by] = at(root()), [mx, my] = at(root() + len * .45);
+      const o = g.createRadialGradient(mx, my, 0, mx, my, H * .5); o.addColorStop(0, `rgba(${rgbs(blade)},${.34 * ext})`); o.addColorStop(1, `rgba(${rgbs(blade)},0)`);
+      g.globalCompositeOperation = 'lighter'; g.fillStyle = o; g.fillRect(-20, -20, W + 40, H + 40);
+      trail.unshift(ang); if (trail.length > 12) trail.pop();
+      for (let i = 1; i < trail.length; i++) if (Math.abs(trail[i] - trail[i-1]) > .004){ // stopa za švihom
+        g.fillStyle = `rgba(${rgbs(blade)},${.42 * (1 - i / 12)})`; g.beginPath(); const a = trail[i-1] - Math.PI / 2, b = trail[i] - Math.PI / 2, R = root() + len; g.arc(px, py, R, a, b, b < a); g.arc(px, py, root(), b, a, b > a); g.fill(); }
+      g.globalCompositeOperation = 'source-over';
+      if (lock && !calm){ const hot = hsv(blade)[0], foe = hot < 45 || hot > 320 ? [0,110,255] : [255,20,10], [cx, cy] = at(root() + len * .42), a = ang + 1.05 + Math.sin(now * 29) * .02; saberLine(cx + Math.sin(a) * H * .5, cy - Math.cos(a) * H * .5, a + Math.PI, H * .5 + 120, foe, .9); }
+      const red = !calm && blade[0] > 180 && blade[1] < 60 && blade[2] < 60 ? rnd(-.0035, .0035) : 0;
+      saberLine(bx, by, ang + red, len, blade);
+      if (lock && !calm){ const [cx, cy] = at(root() + len * .42); burst(cx, cy, 3, '255,235,200', .9); const r = rnd(46, 74), q = g.createRadialGradient(cx, cy, 0, cx, cy, r); q.addColorStop(0, '#fff'); q.addColorStop(.3, 'rgba(255,240,215,.75)'); q.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = q; g.fillRect(cx - r, cy - r, r * 2, r * 2); }
+      if (drag && !calm && ang > 1.7){ const d = Math.min((floor - 6 - py) / -Math.cos(ang), (W - 8 - px) / Math.sin(ang)), [x, y] = at(d); burst(x, y, 4, '255,190,90', .8, -2.3); const r = rnd(30, 52), q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, '#fff2d0'); q.addColorStop(1, 'rgba(255,150,50,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+    } else trail = [];
+
+    g.lineCap = 'round';
+    bolts = bolts.filter(b => { // strela priletí a odrazí sa od čepele
+      b.t += dt / .17; const [hx, hy] = at(root() + reach() * .5); if (!b.back && b.t >= 1){ b.back = true; b.t = 0; b.hx = hx; b.hy = hy; burst(hx, hy, 34, b.c, 1); flash = .16; flashC = b.c; shake = 6; vel -= 3.2; }
+      const [x0, y0, x1, y1] = b.back ? [b.hx, b.hy, b.ox, b.oy] : [b.x, b.y, hx, hy], k0 = Math.max(0, b.t - .3), k1 = Math.min(1.2, b.t);
+      for (const [w, c] of [[16, `rgba(${b.c},.3)`],[7, `rgb(${b.c})`],[3, '#fff']]){ g.lineWidth = w; g.strokeStyle = c; g.beginPath(); g.moveTo(mix(x0, x1, k0), mix(y0, y1, k0)); g.lineTo(mix(x0, x1, k1), mix(y0, y1, k1)); g.stroke(); }
+      return !(b.back && b.t > 1.3); });
+    rings = rings.filter(r => { r.t += dt / r.d; if (r.t < 0) return true; const e = 1 - (1 - Math.min(1, r.t)) ** 3; g.globalAlpha = Math.max(0, 1 - r.t); g.lineWidth = mix(26, 1, e); g.strokeStyle = `rgba(${r.c},.55)`; g.beginPath(); g.ellipse(px, py, W * .95 * e, W * .8 * e, 0, 0, TAU); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke(); g.globalAlpha = 1; return r.t < 1; });
+    g.globalCompositeOperation = 'lighter';
+    sparks = sparks.filter(p => { p.t -= dt; p.vy += 620 * dt; const x = p.x, y = p.y; p.x += p.vx * dt; p.y += p.vy * dt; if (p.y > floor && p.vy > 0){ p.vy *= -.35; p.y = floor; }
+      g.strokeStyle = `rgba(${p.c},${Math.max(0, p.t / p.l)})`; g.lineWidth = 2; g.beginPath(); g.moveTo(x - p.vx * .014, y - p.vy * .014); g.lineTo(p.x, p.y); g.stroke(); return p.t > 0; });
+    g.globalCompositeOperation = 'source-over';
+    if (flash > 0){ g.fillStyle = `rgba(${flashC},${flash})`; g.fillRect(-20, -20, W + 40, H + 40); }
+    hilt.style.transform = `translate(${px + sx}px,${py + sy}px) rotate(${ang}rad) scale(${size})`;
+    py += up;
+    if (!calm) raf = requestAnimationFrame(frame);
+  }
+  function kick(){ if (!raf && W) raf = requestAnimationFrame(frame); }
+  function go(name){ if (!W) return; if (!cur){ cur = make(name); fillMotes(); } else if (!next && cur.name !== name){ next = make(name); wipe = 0; } }
+
+  /* švihanie mečom: potiahni prstom po scéne */
+  let grab = null, moved = false;
+  const aim = e => { hand = clamp(Math.atan2(e.clientX - px, py - e.clientY), -1.75, 1.95); };
+  for (const el of [$('stage'), hilt]){
+    el.addEventListener('pointerdown', e => { grab = [e.clientX, e.clientY]; moved = false; });
+  }
+  addEventListener('pointermove', e => { if (!grab || calm) return; if (Math.hypot(e.clientX - grab[0], e.clientY - grab[1]) > 12) moved = true; if (moved) aim(e); });
+  for (const n of ['pointerup','pointercancel']) addEventListener(n, () => { grab = null; hand = null; });
+
+  new ResizeObserver(layout).observe($('stage')); addEventListener('resize', layout);
+  const seen = {};
+  return {
+    kick, swung: () => moved && !(moved = false),
+    calm(v){ calm = v; document.documentElement.classList.toggle('calm', v); layout(); if (!v && cur) fillMotes(); kick(); },
+    color(c){ blade = c; const w = pickLand(c); if (phase === 'on') go(w); kick(); },
+    arrive(){ if (cur && cur.name !== pickLand(blade)){ cur = null; next = null; } go(pickLand(blade)); if (!calm){ flash = .55; flashC = '220,238,255'; } kick(); },
+    fx(k){ // tlačidlo aj ozvena z meča spustia animáciu len raz
+      if (calm || !lit || seen[k] > Date.now()) return; seen[k] = Date.now() + 500; const c = rgbs(blade), [x, y] = at(root() + reach() * .5);
+      if (k === 'Clash'){ flash = .42; flashC = '255,244,225'; shake = 13; vel -= 9; burst(x, y, 80, '255,225,170', 1.25); }
+      if (k === 'Blaster'){ const l = Math.random() < .5, hot = blade[0] > 180 && blade[1] < 90; bolts.push({x: l ? -40 : W + 40, y: rnd(20, H * .3), ox: l ? W * .2 : W * 1.1, oy: -60, t: 0, c: hot ? '60,255,90' : '255,50,30'}); }
+      if (k === 'Force'){ lift = 1; shake = 4; for (const d of [0, -.22, -.44]) rings.push({t: d, d: 1, c}); }
+    }
+  };
+})();
+
 /* ---- obrazovka ---- */
-const colors = [['Modrá',[0,60,255]],['Zelená',[0,255,30]],['Červená',[255,0,0]],['Fialová',[150,0,255]],['Žltá',[255,190,0]],['Oranžová',[255,80,0]],['Tyrkysová',[0,220,255]],['Biela',[255,255,255]]];
-const effects = [['Clash','Úder'],['Blaster','Blaster'],['Force','Sila'],['Lockup','Prekríženie',1],['Drag','Ťahanie po zemi',1]];
+const colors = [['Modrá',[0,60,255]],['Tyrkysová',[0,220,255]],['Zelená',[0,255,30]],['Žltá',[255,190,0]],['Oranžová',[255,80,0]],['Červená',[255,0,0]],['Fialová',[150,0,255]],['Biela',[255,255,255]]];
+const effects = [
+  ['Clash','Úder',0,'M4 28 28 4M4 4l24 24M16 1v5M16 26v5M1 16h5M26 16h5'],['Blaster','Blaster',0,'M2 10h10M2 16h6M20 3l-5 26M17 15 30 4M30 4h-7M30 4v7'],['Force','Sila',0,'M16 13a3 3 0 1 0 .01 0M8 8a11 11 0 0 0 0 16M24 8a11 11 0 0 1 0 16M4 3a18 18 0 0 0 0 26M28 3a18 18 0 0 1 0 26'],
+  ['Lockup','Prekríženie',1,'M6 30 20 2M26 30 12 2M16 6V1M8 12l-5-2M24 12l5-2'],['Drag','Ťahanie po zemi',1,'M3 4l20 20M1 28h30M23 24l7-5M23 24l3-9M23 24l-9 1']];
 const ranges = [['Volume','Hlasitosť',0,100,'%'],['Brightness','Jas',0,100,'%']];
 const toggles = [['MotionControl','Ovládanie pohybom'],['ClashOn','Záblesk pri údere'],['TwistOnSwitchOn','Zapnúť otočením'],['TwistOffSwitchOn','Vypnúť otočením'],['SwingSwitchOn','Zapnúť švihnutím'],['BGMOn','Hudba na pozadí']];
 const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -314,11 +570,26 @@ const arrow = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>
 function rangeRow([k, name, min, max, unit]){
   return `<label class="r" data-row="${k}">${name}<span id="v${k}"></span><input type="range" id="i${k}" data-key="${k}" data-unit="${unit}" min="${min}" max="${max}"></label>`;
 }
-$('sw').innerHTML = colors.map(([n, c], i) => `<button data-i="${i}" aria-label="${n}" style="--c:rgb(${c})"></button>`).join('');
-$('fx').innerHTML = effects.map(([k, n, hold]) => `<button data-fx="${k}" ${hold ? 'aria-pressed="false"' : ''}>${n}</button>`).join('');
+const facets = '<svg viewBox="0 0 40 84" aria-hidden="true"><path class="c" d="M20 0 36 18 32 66 20 84 8 66 4 18z"/><path fill="#fff" opacity=".62" d="M20 0 15 22 4 18z"/><path fill="#fff" opacity=".3" d="M4 18l11 4 1 42-8 2z"/><path fill="#000" opacity=".22" d="M36 18l-10 4-1 42 7 2z"/><path fill="#000" opacity=".4" d="M20 84 25 64l7 2zM20 84l-4-20-8 2z"/><path fill="#fff" opacity=".2" d="M20 0l6 22H15z"/></svg>';
+$('sw').innerHTML = colors.map(([n, c], i) => `<button data-i="${i}" aria-label="${n}" style="--c:rgb(${c})">${facets}</button>`).join('');
+$('fx').innerHTML = effects.map(([k, n, hold, d]) => `<button data-fx="${k}" ${hold ? 'aria-pressed="false"' : ''}><svg viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join('');
 $('sliders').innerHTML = ranges.map(rangeRow).join('');
 $('opts').innerHTML = rangeRow(['IdleSleepTime','Zaspať po nečinnosti',1,60,' min']) + toggles.map(([k, n]) => `<label class="chk" data-row="${k}">${n}<input type="checkbox" id="i${k}" data-key="${k}"></label>`).join('');
 document.querySelectorAll('.pick').forEach(p => p.innerHTML = `<button data-d="-1" aria-label="Predchádzajúci">${arrow('M15 4 7 12l8 8')}</button><output></output><button data-d="1" aria-label="Ďalší">${arrow('m9 4 8 8-8 8')}</button>`);
+
+/* záložky s prechodom stieraním */
+const tabs = [['Farba','M12 1l6 6-2 11-4 5-4-5L6 7zM6 7h12M12 1v22'],['Zvuk','M3 9v6h4l6 5V4L7 9zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14'],['Súboj','M4 20 20 4M20 20 4 4M3 16l5 5M21 16l-5 5'],['Meč','M9 9h6v13H9zM12 9V1M9 13h6M9 17h6']];
+$('tabs').insertAdjacentHTML('beforeend', tabs.map(([n, d], i) => `<button role="tab" data-tab="${i}" aria-controls="p${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join(''));
+$('batt').querySelector('i').innerHTML = '<b></b>'.repeat(5);
+let tab = 0;
+function replay(el, name){ el.classList.remove(name); void el.offsetWidth; el.classList.add(name); }
+function showTab(i){
+  tab = i; tabs.forEach((_, n) => { $('p' + n).hidden = n !== i; });
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', +b.dataset.tab === i));
+  $('mark').style.transform = `translateX(${i * 100}%)`; $('panes').scrollTop = 0; replay($('p' + i), 'w');
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (b && +b.dataset.tab !== tab) showTab(+b.dataset.tab); };
+function dirty(v){ $('save').hidden = !v; }
 
 function hsv([r, g, b]){
   const M = Math.max(r,g,b), d = M - Math.min(r,g,b);
@@ -329,10 +600,11 @@ const rgb = (h, s) => [5,3,1].map(n => { const k = (n + h / 60) % 6; return Math
 let hs = [220, 1];
 
 function setPhase(p){
-  phase = p;
+  const was = phase; phase = p;
   const text = {idle:'Nepripojený', linking:'Pripájam…', again:'Hľadám meč…', on: demo ? 'Ukážka' : 'Pripojený', failed:'Nepodarilo sa pripojiť'};
   $('status').textContent = text[p];
   const none = !bt && !demo;
+  p === 'on' ? $('diaghere').append($('diag')) : document.querySelector('main').append($('diag'));
   $('nobt').hidden = !none; $('start').hidden = none || p === 'on'; $('ctl').hidden = p !== 'on';
   const busy = p === 'linking' || p === 'again';
   $('connect').hidden = $('all').hidden = $('demo').hidden = busy; $('cancel').hidden = !busy;
@@ -344,17 +616,21 @@ function setPhase(p){
     failed:'Vypni a zapni meč na rukoväti a skús to znova. Ak to nepomôže, prejdi si kroky nižšie.'
   }[p] || 'Zobuď meč tlačidlom na rukoväti a úplne zavri apku Xeno, aby meč nedržala obsadený.';
   if (p === 'failed') $('help').open = true;
-  render();
+  document.body.classList.toggle('ready', p === 'on');
+  if (was !== p){ replay($('title'), 'w'); if (p === 'on'){ dirty(false); showTab(0); scene.arrive(); } }
+  render(); scene.kick();
 }
 function render(){
   const on = phase === 'on', lit = on && state.PowerOn === true;
   document.body.classList.toggle('on', lit);
   $('saber').disabled = !on;
   $('saber').setAttribute('aria-pressed', lit); $('saber').setAttribute('aria-label', lit ? 'Vypnúť čepeľ' : 'Zapnúť čepeľ');
-  $('batt').textContent = on && Number.isFinite(state.Power) ? `Batéria ${state.Power} %` : '';
+  $('batt').hidden = !(on && Number.isFinite(state.Power)); $('batt').querySelector('span').textContent = state.Power + ' %'; $('batt').setAttribute('aria-label', 'Batéria ' + state.Power + ' %');
+  $('batt').querySelectorAll('b').forEach((b, i) => b.className = state.Power > i * 20 ? (state.Power <= 20 ? 'low' : 'f') : '');
+  $('fxnote').hidden = lit;
   const c = state.BackgroundColor;
   if (Array.isArray(c) && c.length === 3 && c.every(Number.isFinite)){
-    document.documentElement.style.setProperty('--blade', `rgb(${c.join(' ')})`);
+    document.documentElement.style.setProperty('--blade', `rgb(${c.join(' ')})`); scene.color(c);
     if (rgb(...hs).join() !== c.join()) { const n = hsv(c); hs = [n[1] ? n[0] : hs[0], n[1]]; }
     document.querySelectorAll('#sw button').forEach((b, i) => b.setAttribute('aria-pressed', colors[i][1].join() === c.join()));
   }
@@ -364,8 +640,9 @@ function render(){
     const n = state[p.dataset.k], t = state[p.dataset.t], o = p.querySelector('output');
     const ok = Number.isFinite(n) && t > 0;
     const name = p.dataset.n === 'Zvuk' && typeof state.fontname === 'string' && state.fontname;
-    o.textContent = name || (ok ? `${p.dataset.n} ${n + 1}` : 'Neznáme');
-    if (ok){ const s = document.createElement('small'); s.textContent = `${n + 1} z ${t}`; o.append(s); }
+    const s0 = document.createElement('span'); o.replaceChildren(s0);
+    s0.textContent = name || (ok ? `${p.dataset.n} ${n + 1}` : 'Neznáme');
+    if (ok){ const s = document.createElement('small'); s.textContent = `${n + 1} z ${t}`; s0.append(s); }
     p.querySelectorAll('button').forEach(b => b.disabled = !ok || t < 2);
   });
   document.querySelectorAll('[data-fx]').forEach(b => { b.disabled = !lit; if (b.hasAttribute('aria-pressed')) b.setAttribute('aria-pressed', state[b.dataset.fx] === true); });
@@ -373,34 +650,38 @@ function render(){
     const v = state[i.dataset.key], row = i.closest('[data-row]');
     row.hidden = v === undefined;                 // ukáž len to, čo meč naozaj hlási
     if (i.type === 'checkbox') i.checked = v === true;
-    else if (v !== undefined){ i.value = v; $('v' + i.dataset.key).textContent = v + i.dataset.unit; }
+    else if (v !== undefined){ i.value = v; i.style.setProperty('--p', (v - i.min) / (i.max - i.min) * 100 + '%'); $('v' + i.dataset.key).textContent = v + i.dataset.unit; }
   });
 }
 function setColor(c){ settle.BackgroundColor = Date.now() + 500; send('BackgroundColor', c); }
 
-$('saber').onclick = () => { send('PowerOn', state.PowerOn !== true); navigator.vibrate?.(30); };
+$('saber').onclick = () => { if (scene.swung()) return; send('PowerOn', state.PowerOn !== true); navigator.vibrate?.(30); };
 $('sw').onclick = e => { const b = e.target.closest('button'); if (b) setColor(colors[b.dataset.i][1]); };
 $('hue').oninput = $('sat').oninput = () => { hs = [+$('hue').value % 360, $('sat').value / 100]; setColor(rgb(...hs)); };
 document.querySelectorAll('.pick').forEach(p => p.onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const {k, t} = p.dataset; if (p.dataset.n === 'Zvuk') delete state.fontname;
+  const o = p.querySelector('output'); o.classList.remove('n', 'p'); replay(o, +b.dataset.d > 0 ? 'n' : 'p');
   send(k, (state[k] + +b.dataset.d + state[t]) % state[t]);
 });
 $('fx').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const k = b.dataset.fx;
-  if (b.hasAttribute('aria-pressed')) send(k, state[k] !== true); else send(k, true, false);
+  if (b.hasAttribute('aria-pressed')) send(k, state[k] !== true); else { send(k, true, false); scene.fx(k); }
 };
 document.querySelectorAll('[data-key]').forEach(i => i.oninput = () => {
   const k = i.dataset.key; settle[k] = Date.now() + 500; send(k, i.type === 'checkbox' ? i.checked : +i.value);
 });
-let saved; $('save').onclick = () => { send('SaveCfg', true, false); $('save').textContent = 'Odoslané na uloženie'; clearTimeout(saved); saved = setTimeout(() => $('save').textContent = 'Uložiť do meča', 1800); };
+$('save').onclick = $('save2').onclick = () => {
+  send('SaveCfg', true, false); const both = [$('save'), $('save2')]; both.forEach(b => { b.textContent = 'Odoslané'; b.disabled = true; });
+  setTimeout(() => { dirty(false); both.forEach(b => { b.textContent = 'Uložiť do meča'; b.disabled = false; }); }, 1500);
+};
 $('connect').onclick = () => { if (phase === 'failed' && device) link(false); else choose(false); };
 $('all').onclick = () => choose(true);
 $('cancel').onclick = $('off').onclick = stop;
 $('demo').onclick = $('demo2').onclick = () => {
   demo = true;
   state = {PowerOn:true, Power:87, BackgroundColor:[0,60,255], CurrentSoundPackageNo:0, TotalSoundPackage:18, CurrentLightEffect:0, TotalLightEffect:8, Volume:50, Brightness:80, IdleSleepTime:5, MotionControl:true, ClashOn:true};
-  setPhase('on'); scrollTo(0, 0);
+  setPhase('on');
 };
 async function copy(text, b){
   const old = b.textContent;
@@ -420,6 +701,12 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden || demo || !device || linking) return;
   if (phase === 'on' && !device.gatt.connected){ close(); link(true); }
 });
+
+/* animácie sa dajú vypnúť, predvolene rešpektujú nastavenie telefónu */
+const still = store.get('anim') === null ? matchMedia('(prefers-reduced-motion:reduce)').matches : store.get('anim') === '0';
+$('anim').checked = !still; scene.calm(still);
+$('anim').onchange = () => { store.set('anim', $('anim').checked ? '1' : '0'); scene.calm(!$('anim').checked); };
+if (!still){ const b = document.body; b.classList.add('intro'); const end = () => b.classList.remove('intro'); setTimeout(end, 3300); addEventListener('pointerdown', end, {once:true}); }
 
 setPhase('idle');
 log(bt ? 'Bluetooth je k dispozícii' : 'Prehliadač nepodporuje Bluetooth');
