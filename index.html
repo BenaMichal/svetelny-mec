@@ -49,13 +49,13 @@ p{margin:0 0 14px;color:var(--soft)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 #panes{height:282px;overflow-y:auto;overflow-x:hidden;margin:0 -4px;padding:4px 4px 10px;scrollbar-width:none}
 .pane.w{animation:wipe .45s var(--wipe)}
-nav{display:grid;grid-template-columns:repeat(4,1fr);position:relative;border-top:1px solid var(--line)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);position:relative;border-top:1px solid var(--line)}
 nav button{min-height:58px;background:none;box-shadow:none;display:grid;justify-items:center;gap:2px;font-size:14px;font-weight:600;color:var(--soft);padding:8px 2px}
 nav button:active{box-shadow:none}
 nav button[aria-selected=true]{color:var(--ink)}
 nav svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;transition:transform .35s var(--wipe)}
 nav button[aria-selected=true] svg{transform:translateY(-2px) scale(1.12);stroke:var(--glow)}
-#mark{position:absolute;top:-2px;left:0;width:25%;height:3px;transition:transform .4s var(--wipe);pointer-events:none}
+#mark{position:absolute;top:-2px;left:0;width:20%;height:3px;transition:transform .4s var(--wipe);pointer-events:none}
 #mark::after{content:"";position:absolute;inset:0 16%;border-radius:2px;background:#fff;box-shadow:0 0 5px 1px var(--glow),0 0 14px 3px var(--blade)}
 .pick{display:grid;grid-template-columns:54px 1fr 54px;gap:7px;margin-bottom:14px}
 .pick output{position:relative;overflow:hidden;display:grid;place-content:center;text-align:center;background:#0007;box-shadow:inset 0 2px 8px #000,0 0 0 1px var(--line);border-radius:4px;font-weight:750;font-stretch:108%;line-height:1.2;padding:6px 8px;min-height:56px;overflow-wrap:anywhere}
@@ -95,6 +95,20 @@ input[type=range]::-moz-range-thumb{width:24px;height:36px;border:0;border-radiu
 .chk input:checked{background:color-mix(in oklab,var(--blade) 68%,#26282f);box-shadow:inset 0 0 0 1px var(--glow),0 0 12px var(--blade)}.chk input:checked::after{transform:translateX(24px)}
 #save{min-height:44px;background:var(--ink);color:#0d0e12;font-weight:750;text-shadow:none;padding:6px 14px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
+#away{position:absolute;left:18px;right:18px;top:10px;margin:0 auto;max-width:420px;padding:9px 14px;border-radius:4px;background:#07080cd9;color:var(--ink);text-align:center;pointer-events:none;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+#newp{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
+input:not([type]){height:48px;width:100%;border:0;border-radius:4px;background:#0008;box-shadow:inset 0 2px 8px #000,0 0 0 1px var(--line);padding:0 12px;-webkit-user-select:text;user-select:text}input::placeholder{color:var(--soft)}
+#newp button{font-weight:750;background:var(--ink);color:#0d0e12;padding:8px 18px}
+.prof{border-top:1px solid var(--line);animation:fade .35s}
+.prof>div:first-child{display:grid;grid-template-columns:1fr 48px;align-items:center}
+.load{position:relative;overflow:hidden;display:grid;grid-template-columns:24px 1fr;column-gap:14px;align-items:center;text-align:left;background:none;box-shadow:none;min-height:66px;padding:8px 2px}
+.load:active,.dots:active{box-shadow:none}
+.load svg{width:22px;height:46px;filter:drop-shadow(0 0 7px var(--c))}.load .c{fill:var(--c)}
+.load strong{display:block;font-weight:700;overflow-wrap:anywhere}.load small{display:block;color:var(--soft);font-size:14px}
+.load.w::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,var(--c) 50%,transparent 65%);opacity:.6;transform:translateX(-100%);animation:sweep1 .7s var(--wipe)}
+@keyframes sweep1{to{transform:translateX(100%)}}
+.dots{background:none;box-shadow:none;padding:0}.dots svg{width:24px;height:24px;fill:currentColor}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:2px 2px 12px}.acts form{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px}
 details{margin-top:12px;border-top:1px solid var(--line)}summary{min-height:48px;padding:13px 0;font-weight:650;cursor:pointer}
 ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{color:var(--ink)}
 #log{font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:200px;overflow:auto;background:#0008;padding:10px;border-radius:4px;margin:0 0 8px;-webkit-user-select:text;user-select:text}
@@ -110,7 +124,7 @@ ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{co
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="intro">Pred dávnymi časmi v ďalekej, ďalekej galaxii…</div>
 <header><span id="status" role="status">Nepripojený</span><button id="save" hidden>Uložiť do meča</button><span id="batt" hidden><i aria-hidden="true"></i><span></span></span></header>
-<div id="stage"></div>
+<div id="stage"><p id="away" hidden>Meč je mimo dosahu. Zmeny nastavení mu pošlem, keď sa vráti.</p></div>
 <button id="saber" disabled aria-label="Zapnúť čepeľ" aria-pressed="false">
   <svg viewBox="0 0 64 210" aria-hidden="true">
     <defs><linearGradient id="m"><stop offset="0" stop-color="#3c3d43"/><stop offset=".22" stop-color="#f1f1f2"/><stop offset=".4" stop-color="#a3a4aa"/><stop offset=".72" stop-color="#5a5b61"/><stop offset=".9" stop-color="#b9bac0"/><stop offset="1" stop-color="#2a2b30"/></linearGradient><linearGradient id="k"><stop offset="0" stop-color="#050506"/><stop offset=".28" stop-color="#5b5c63"/><stop offset=".6" stop-color="#17171a"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="g"><stop offset="0" stop-color="#5a3a12"/><stop offset=".25" stop-color="#f0cd85"/><stop offset=".6" stop-color="#a8772f"/><stop offset="1" stop-color="#4a2f0e"/></linearGradient></defs>
@@ -152,7 +166,10 @@ ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{co
       <div class="pane" id="p1" role="tabpanel" hidden><h2>Zvuk meča</h2><div class="pick" data-k="CurrentSoundPackageNo" data-t="TotalSoundPackage" data-n="Zvuk"></div>
         <h2>Efekt čepele</h2><div class="pick" data-k="CurrentLightEffect" data-t="TotalLightEffect" data-n="Efekt"></div><div id="sliders"></div></div>
       <div class="pane" id="p2" role="tabpanel" hidden><div class="fx" id="fx"></div><p class="note" id="fxnote">Najprv zapni čepeľ tlačidlom na rukoväti.</p></div>
-      <div class="pane" id="p3" role="tabpanel" hidden><div id="opts"></div>
+      <div class="pane" id="p3" role="tabpanel" hidden>
+        <form id="newp"><input id="pname" maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="Názov nového profilu"><button>Uložiť</button></form>
+        <div id="plist"></div><button class="quiet" id="undo" hidden>Vrátiť zmazaný profil</button></div>
+      <div class="pane" id="p4" role="tabpanel" hidden><div id="opts"></div>
         <label class="chk">Držať meč hore, kým je apka otvorená<input type="checkbox" id="keep"></label>
         <label class="chk">Animácie<input type="checkbox" id="anim"></label>
         <button class="quiet" id="save2">Uložiť do meča</button><button class="quiet" id="off">Odpojiť</button><div id="diaghere"></div></div>
@@ -212,6 +229,8 @@ class Assembler{
 
 /* ---- spojenie ---- */
 let state = {}, phase = 'idle', demo = false;
+let held = false;                         // po výpadku ostáva ovládanie na obrazovke a zmeny čakajú
+const here = () => phase === 'on' || (phase === 'again' && held);
 let device = null, dataCh = null, wanted = false, gen = 0, linking = false;
 let cleanup = [], onHand = null;
 
@@ -231,7 +250,7 @@ function dropped(){
 }
 function close(){
   for (const f of cleanup.splice(0)) f();
-  dataCh = null; queue.clear();
+  dataCh = null; park();
   try{ if (device?.gatt?.connected) device.gatt.disconnect(); }catch{}
 }
 async function listen(ch, name){
@@ -251,20 +270,20 @@ async function put(ch, obj){
 async function session(auto, live){
   const check = () => { if (!live()) throw new Error('Zrušené'); };
   const server = await limit(device.gatt.connect(), auto ? 25000 : 12000, 'Pripojenie'); check();
-  const data = await limit(server.getPrimaryService(S_DATA).then(s => s.getCharacteristic(C_DATA)), 8000, 'Služba 3AB0'); check();
+  const data = await limit(server.getPrimaryService(S_DATA).then(s => s.getCharacteristic(C_DATA)), 12000, 'Služba 3AB0'); check();
   let hand = null, shook = false;
-  try{ hand = await limit(server.getPrimaryService(S_HAND).then(s => s.getCharacteristic(C_HAND)), 8000, 'Služba DAE0'); }
+  try{ hand = await limit(server.getPrimaryService(S_HAND).then(s => s.getCharacteristic(C_HAND)), 12000, 'Služba DAE0'); }
   catch(e){ log(e.message); }
   check();
   if (hand){
     await listen(hand, 'DAE1'); check();
     const reply = new Promise(r => onHand = r);
-    await limit(put(hand, {HandShake:'HelloDamien'}), 5000, 'Pozdrav');
-    shook = await limit(reply, 5000, "Odpoveď meča").then(() => true, () => false);
+    await limit(put(hand, {HandShake:'HelloDamien'}), 8000, 'Pozdrav');
+    shook = await limit(reply, 8000, "Odpoveď meča").then(() => true, () => false);
     check();
   }
   await listen(data, '3AB1'); check();
-  await limit(put(data, {Authorize:'SaberOfDamien'}), 5000, 'Overenie');
+  await limit(put(data, {Authorize:'SaberOfDamien'}), 8000, 'Overenie');
   try{ for (const m of new Assembler().feed(await limit(data.readValue(), 4000, 'Čítanie overenia'))) message(m); }
   catch(e){ log(e.message); }
   check();
@@ -276,28 +295,29 @@ async function link(auto){
   if (linking || !device) return;
   linking = true; wanted = true; const my = ++gen, live = () => my === gen;
   setPhase(auto ? 'again' : 'linking');
-  const max = auto ? 40 : 5;
-  for (let n = 1; live() && n <= max; n++){
+  // po výpadku skúšaj 20 minút, prvý raz hneď: čím skôr požiadame, tým skôr sa meč chytí na okraji dosahu
+  const max = auto ? Infinity : 5, until = Date.now() + 20 * 60000;
+  for (let n = 1; live() && n <= max && Date.now() < until; n++){
     log(`Pokus ${n}`);
     if (!auto && n > 1) $('hint').textContent = `Skúšam znova, pokus ${n} z ${max}. Drž telefón blízko meča.`;
     try{
       delete state.Authorize;
       await session(auto, live);
       if (!live()) return;
-      linking = false; log('Pripojené'); store.set('saberId', device.id || ''); setPhase('on'); return;
+      linking = false; log('Pripojené'); store.set('saberId', device.id || ''); setPhase('on'); pump(); return;
     }catch(e){
       if (!live()) return;
       log(e.message || e.name || String(e)); close();
-      if (n < max) await wait(Math.min(500 * 2 ** (n - 1), auto ? 8000 : 3000));
+      if (n < max) await wait(auto ? (n < 3 ? 150 : n < 20 ? 1000 : 3000) : Math.min(500 * 2 ** (n - 1), 3000));
     }
   }
   if (!live()) return;
-  linking = false; wanted = false; setPhase('failed');
+  linking = false; wanted = false; forget(); setPhase('failed');
 }
 function stop(){
-  gen++; linking = false; wanted = false; demo = false; setPhase('idle');
+  gen++; linking = false; wanted = false; demo = false; forget(); setPhase('idle');
   for (const f of [...drops]) f();
-  drops.clear(); close();
+  drops.clear(); close(); forget();
 }
 function use(d){
   if (device !== d){
@@ -310,7 +330,7 @@ async function choose(all){
   try{
     const d = await bt.requestDevice(all ? {acceptAllDevices:true, optionalServices:services}
       : {filters:[{services:[S_HAND]},{services:[S_DATA]},{namePrefix:'Saber'},{namePrefix:'SABER'}], optionalServices:services});
-    log('Vybraný ' + (d.name || 'meč bez mena')); state = {}; use(d); link(false);
+    log('Vybraný ' + (d.name || 'meč bez mena')); state = {}; forget(); use(d); link(false);
   }catch(e){
     log('Výber: ' + (e.message || e.name)); setPhase('idle');
     $('hint').textContent = 'Nič si nevybral. Ak meč v zozname nebol, zobuď ho na rukoväti, alebo použi Meč nie je v zozname.';
@@ -319,26 +339,65 @@ async function choose(all){
 
 /* ---- odosielanie: pri posúvaní jazdca ide do meča vždy len najnovšia hodnota ---- */
 const live = ['PowerOn','Lockup','Drag'];    // toto sa do pamäte meča neukladá
-const queue = new Map(); let pumping = false;
+const once = ['Clash','Blaster','Force'];     // jednorazové efekty sa po výpadku nedobiehajú
+const queue = new Map(), waiting = new Map(); let pumping = false, weak = false;
+const echoes = new Set(['PowerOn','BackgroundColor','Volume']);   // kľúče, ktoré meč potvrdzuje ozvenou
 function send(key, value, show = true){
   if (show){ state[key] = value; render(); }
   if (show && !live.includes(key)) dirty(true);
   if (demo) return;
-  if (!dataCh) return;
+  if (!dataCh && !(held && !live.includes(key) && !once.includes(key))) return;
+  const w = waiting.get(key); if (w){ clearTimeout(w.t); waiting.delete(key); }
   queue.set(key, value); pump();
+}
+/* výpadok: nastavenia, ktoré meč nepotvrdil, počkajú na opätovné pripojenie */
+function park(){
+  for (const [k, w] of waiting){ clearTimeout(w.t); if (!queue.has(k)) queue.set(k, w.v); }
+  waiting.clear();
+  for (const k of [...live, ...once]) queue.delete(k);
+}
+function forget(){ held = false; for (const w of waiting.values()) clearTimeout(w.t); waiting.clear(); queue.clear(); weak = false; }
+function setWeak(v){ if (weak !== v){ weak = v; log(v ? 'Slabý signál' : 'Signál je v poriadku'); render(); } }
+function expect(key, v, n){               // bez ozveny pošli príkaz znova
+  clearTimeout(waiting.get(key)?.t);
+  if (!echoes.has(key)){ waiting.set(key, {v, at: Date.now(), t: setTimeout(() => waiting.delete(key), 2500)}); return; }
+  waiting.set(key, {v, at: Date.now(), t: setTimeout(() => {
+    waiting.delete(key); if (!dataCh || queue.has(key)) return;
+    setWeak(true); if (n < 3){ log(`${key}: bez potvrdenia, posielam znova`); again.set(key, n + 1); queue.set(key, v); pump(); }
+  }, key === 'PowerOn' ? 2500 : 1200)});
+}
+const again = new Map();
+function confirm(body){
+  for (const [k, v] of Object.entries(body)){
+    const w = waiting.get(k); if (!w || JSON.stringify(v) !== JSON.stringify(w.v)) continue;
+    clearTimeout(w.t); waiting.delete(k); echoes.add(k);
+    if (Date.now() - w.at < 700) setWeak(false);
+  }
+}
+/* zvuk ide prvý, lebo si so sebou prinesie vlastnú farbu a efekt; uloženie do meča ide posledné */
+function nextKey(){
+  if (queue.has('CurrentSoundPackageNo')) return 'CurrentSoundPackageNo';
+  for (const k of queue.keys()) if (k !== 'SaveCfg') return k;
+  return 'SaveCfg';
 }
 async function pump(){
   if (pumping) return; pumping = true;
   while (queue.size && dataCh){
-    const [k, v] = queue.entries().next().value, ch = dataCh; queue.delete(k);
-    for (let n = 1; n <= 2 && ch === dataCh; n++){
-      try{ await limit(put(ch, {[k]:v}), 4000, 'Príkaz ' + k); break; }
+    const k = nextKey(), v = queue.get(k), ch = dataCh; queue.delete(k);
+    const n = again.get(k) || 1; again.delete(k); let ok = false;
+    // zmena zvuku mení v meči aj farbu a efekt, staršie nepotvrdené príkazy už neopakuj
+    if (k === 'CurrentSoundPackageNo'){ for (const w of waiting.values()) clearTimeout(w.t); waiting.clear(); }
+    // ozvena môže prísť skôr, než sa dokončí zápis, preto ju čakaj už teraz
+    if (!once.includes(k) && k !== 'SaveCfg') expect(k, v, n);
+    for (let i = 1; i <= 2 && ch === dataCh && !ok; i++){
+      try{ await limit(put(ch, {[k]:v}), 6000, 'Príkaz ' + k); ok = true; }
       catch(e){
         log(e.message);
-        if (n === 2 && ch === dataCh){ close(); if (phase === 'on' && wanted) link(true); }
+        if (!live.includes(k) && !once.includes(k) && held && !queue.has(k) && (i === 2 || ch !== dataCh)) queue.set(k, v);
+        if (i === 2 && ch === dataCh){ close(); if (phase === 'on' && wanted) link(true); }
       }
     }
-    await wait(50);
+    await wait(k === 'CurrentSoundPackageNo' && queue.size ? 900 : 50);
   }
   pumping = false;
 }
@@ -346,7 +405,8 @@ let settle = {};                          // čo práve ťaháš prstom, to ozve
 function message([type, body]){
   if (type === 4){ log('Meč hlási chybu: ' + JSON.stringify(body)); return; }
   if (type !== 3) return;
-  for (const [k, v] of Object.entries(body)) if (!(settle[k] > Date.now())) state[k] = v;
+  confirm(body);
+  for (const [k, v] of Object.entries(body)) if (!(settle[k] > Date.now()) && !queue.has(k)) state[k] = v;
   for (const k of ['Clash','Blaster','Force']) if (body[k] === true) scene.fx(k);
   if ('HandShake' in body) onHand?.();
   render();
@@ -462,8 +522,8 @@ const scene = (() => {
 
   function frame(t){
     raf = 0; const dt = Math.min(.05, (t - last) / 1000 || .016); last = t; now += dt;
-    const on = phase === 'on', fly = phase === 'linking' || phase === 'again';
-    const want = on && state.PowerOn === true;
+    const on = here(), fly = phase === 'linking' || (phase === 'again' && !held);
+    const want = phase === 'on' && state.PowerOn === true;
     if (want !== lit){ lit = want; if (lit && !calm){ flash = .34; flashC = rgbs(blade); shake = 5; const [x, y] = at(root()); burst(x, y, 16, rgbs(blade), .7); } }
     const lock = lit && state.Lockup === true, drag = lit && state.Drag === true;
     if (calm){ ext = lit ? 1 : 0; warp = 0; land = on ? 1 : 0; ang = on ? .24 : .5; px = tx; py = ty; if (next){ cur = next; next = null; } trail = []; sparks = []; bolts = []; rings = []; motes = []; flash = shake = lift = 0; }
@@ -547,7 +607,7 @@ const scene = (() => {
   return {
     kick, swung: () => moved && !(moved = false),
     calm(v){ calm = v; document.documentElement.classList.toggle('calm', v); layout(); if (!v && cur) fillMotes(); kick(); },
-    color(c){ blade = c; const w = pickLand(c); if (phase === 'on') go(w); kick(); },
+    color(c){ blade = c; const w = pickLand(c); if (here()) go(w); kick(); },
     arrive(){ if (cur && cur.name !== pickLand(blade)){ cur = null; next = null; } go(pickLand(blade)); if (!calm){ flash = .55; flashC = '220,238,255'; } kick(); },
     fx(k){ // tlačidlo aj ozvena z meča spustia animáciu len raz
       if (calm || !lit || seen[k] > Date.now()) return; seen[k] = Date.now() + 500; const c = rgbs(blade), [x, y] = at(root() + reach() * .5);
@@ -578,12 +638,13 @@ $('opts').innerHTML = rangeRow(['IdleSleepTime','Zaspať po nečinnosti',1,60,' 
 document.querySelectorAll('.pick').forEach(p => p.innerHTML = `<button data-d="-1" aria-label="Predchádzajúci">${arrow('M15 4 7 12l8 8')}</button><output></output><button data-d="1" aria-label="Ďalší">${arrow('m9 4 8 8-8 8')}</button>`);
 
 /* záložky s prechodom stieraním */
-const tabs = [['Farba','M12 1l6 6-2 11-4 5-4-5L6 7zM6 7h12M12 1v22'],['Zvuk','M3 9v6h4l6 5V4L7 9zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14'],['Súboj','M4 20 20 4M20 20 4 4M3 16l5 5M21 16l-5 5'],['Meč','M9 9h6v13H9zM12 9V1M9 13h6M9 17h6']];
+const tabs = [['Farba','M12 1l6 6-2 11-4 5-4-5L6 7zM6 7h12M12 1v22'],['Zvuk','M3 9v6h4l6 5V4L7 9zM17 8a6 6 0 0 1 0 8M20 5a10 10 0 0 1 0 14'],['Súboj','M4 20 20 4M20 20 4 4M3 16l5 5M21 16l-5 5'],['Profily','M6 3h12v18l-6-5-6 5z'],['Meč','M9 9h6v13H9zM12 9V1M9 13h6M9 17h6']];
 $('tabs').insertAdjacentHTML('beforeend', tabs.map(([n, d], i) => `<button role="tab" data-tab="${i}" aria-controls="p${i}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${n}</button>`).join(''));
 $('batt').querySelector('i').innerHTML = '<b></b>'.repeat(5);
 let tab = 0;
 function replay(el, name){ el.classList.remove(name); void el.offsetWidth; el.classList.add(name); }
 function showTab(i){
+  if (i === 3){ gone = null; openP = null; drawProfs(); }
   tab = i; tabs.forEach((_, n) => { $('p' + n).hidden = n !== i; });
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', +b.dataset.tab === i));
   $('mark').style.transform = `translateX(${i * 100}%)`; $('panes').scrollTop = 0; replay($('p' + i), 'w');
@@ -599,13 +660,13 @@ function hsv([r, g, b]){
 const rgb = (h, s) => [5,3,1].map(n => { const k = (n + h / 60) % 6; return Math.round(255 * (1 - s * Math.max(0, Math.min(k, 4 - k, 1)))); });
 let hs = [220, 1];
 
+let phaseText = '';
 function setPhase(p){
-  const was = phase; phase = p;
-  const text = {idle:'Nepripojený', linking:'Pripájam…', again:'Hľadám meč…', on: demo ? 'Ukážka' : 'Pripojený', failed:'Nepodarilo sa pripojiť'};
-  $('status').textContent = text[p];
+  const was = phase, kept = held; phase = p; if (p === 'on') held = true;
+  phaseText = {idle:'Nepripojený', linking:'Pripájam…', again:'Hľadám meč…', on: demo ? 'Ukážka' : 'Pripojený', failed:'Nepodarilo sa pripojiť'}[p];
   const none = !bt && !demo;
-  p === 'on' ? $('diaghere').append($('diag')) : document.querySelector('main').append($('diag'));
-  $('nobt').hidden = !none; $('start').hidden = none || p === 'on'; $('ctl').hidden = p !== 'on';
+  here() ? $('diaghere').append($('diag')) : document.querySelector('main').append($('diag'));
+  $('nobt').hidden = !none; $('start').hidden = none || here(); $('ctl').hidden = !here(); $('away').hidden = !(p === 'again' && held);
   const busy = p === 'linking' || p === 'again';
   $('connect').hidden = $('all').hidden = $('demo').hidden = busy; $('cancel').hidden = !busy;
   $('connect').textContent = p === 'failed' ? 'Skúsiť znova' : 'Pripojiť meč';
@@ -617,12 +678,13 @@ function setPhase(p){
   }[p] || 'Zobuď meč tlačidlom na rukoväti a úplne zavri apku Xeno, aby meč nedržala obsadený.';
   if (p === 'failed') $('help').open = true;
   document.body.classList.toggle('ready', p === 'on');
-  if (was !== p){ replay($('title'), 'w'); if (p === 'on'){ dirty(false); showTab(0); scene.arrive(); } }
+  if (was !== p){ replay($('title'), 'w'); if (p === 'on' && !kept){ dirty(false); showTab(0); scene.arrive(); } }
   render(); scene.kick();
 }
 function render(){
   const on = phase === 'on', lit = on && state.PowerOn === true;
   document.body.classList.toggle('on', lit);
+  const said = on && weak ? 'Slabý signál' : phaseText; if ($('status').textContent !== said) $('status').textContent = said;
   $('saber').disabled = !on;
   $('saber').setAttribute('aria-pressed', lit); $('saber').setAttribute('aria-label', lit ? 'Vypnúť čepeľ' : 'Zapnúť čepeľ');
   $('batt').hidden = !(on && Number.isFinite(state.Power)); $('batt').querySelector('span').textContent = state.Power + ' %'; $('batt').setAttribute('aria-label', 'Batéria ' + state.Power + ' %');
@@ -671,6 +733,68 @@ $('fx').onclick = e => {
 document.querySelectorAll('[data-key]').forEach(i => i.oninput = () => {
   const k = i.dataset.key; settle[k] = Date.now() + 500; send(k, i.type === 'checkbox' ? i.checked : +i.value);
 });
+/* ---- profily: pomenované nastavenia uložené v tomto prehliadači ---- */
+const profKeys = ['CurrentSoundPackageNo','BackgroundColor','CurrentLightEffect', ...ranges.map(x => x[0]), 'IdleSleepTime', ...toggles.map(x => x[0])];
+const good = (k, v) => k === 'BackgroundColor' ? Array.isArray(v) && v.length === 3 && v.every(n => Number.isInteger(n) && n >= 0 && n <= 255) : typeof v === 'boolean' || Number.isFinite(v);
+let profs = [], openP = null, gone = null;
+try{ const a = JSON.parse(store.get('profily') || '[]'); if (Array.isArray(a)) profs = a.filter(x => x && typeof x.name === 'string' && x.set && typeof x.set === 'object'); }catch{}
+function keepProfs(){
+  store.set('profily', JSON.stringify(profs)); navigator.storage?.persist?.().catch(() => {});
+  return store.get('profily') === JSON.stringify(profs);
+}
+function snap(name, id){
+  const set = {}; for (const k of profKeys) if (good(k, state[k])) set[k] = Array.isArray(state[k]) ? [...state[k]] : state[k];
+  return {id: id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name, font: typeof state.fontname === 'string' ? state.fontname : '', set};
+}
+function suggest(){
+  const c = (state.BackgroundColor || []).join(), n = (colors.find(x => x[1].join() === c) || ['Môj meč'])[0];
+  let out = n; for (let i = 2; profs.some(x => x.name === out); i++) out = n + ' ' + i; return out;
+}
+function el(tag, props = {}, ...kids){ const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; }
+function drawProfs(){
+  $('undo').hidden = !gone; $('pname').placeholder = 'Názov, napr. ' + suggest();
+  $('plist').replaceChildren(...(profs.length ? profs.map(x => {
+    const s = x.set, load = el('button', {className:'load'}); load.innerHTML = facets; load.dataset.load = x.id;
+    if (good('BackgroundColor', s.BackgroundColor)) load.style.setProperty('--c', `rgb(${s.BackgroundColor})`); else load.style.setProperty('--c', '#888');
+    const bits = [x.font || (Number.isFinite(s.CurrentSoundPackageNo) && 'Zvuk ' + (s.CurrentSoundPackageNo + 1)), Number.isFinite(s.CurrentLightEffect) && 'Efekt ' + (s.CurrentLightEffect + 1), Number.isFinite(s.Volume) && 'Hlasitosť ' + s.Volume + ' %'].filter(Boolean);
+    load.append(el('span', {}, el('strong', {textContent: x.name}), el('small', {textContent: bits.join(', ')})));
+    const more = el('button', {className:'dots', innerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>'});
+    more.dataset.more = x.id; more.setAttribute('aria-label', 'Upraviť profil ' + x.name); more.setAttribute('aria-expanded', openP === x.id);
+    const row = el('div', {className:'prof'}, el('div', {}, load, more));
+    if (openP === x.id){
+      const f = el('form', {}, el('input', {value: x.name, maxLength: 24, autocomplete:'off', ariaLabel:'Nový názov'}), el('button', {textContent:'Premenovať'})); f.dataset.ren = x.id;
+      const over = el('button', {textContent:'Prepísať aktuálnym'}), del = el('button', {textContent:'Zmazať'}); over.dataset.over = del.dataset.del = x.id;
+      row.append(el('div', {className:'acts'}, f, over, del));
+    }
+    return row;
+  }) : [el('p', {textContent:'Nastav si zvuk, farbu a efekty, pomenuj ich a ulož. Potom ich načítaš jedným ťuknutím.'})]));
+}
+function changed(){ if (!keepProfs()) $('pname').placeholder = 'Prehliadač nedovolil uložiť'; }
+$('newp').onsubmit = e => {
+  e.preventDefault(); const p = snap($('pname').value.trim() || suggest()); if (!Object.keys(p.set).length) return;
+  profs.unshift(p); $('pname').value = ''; $('pname').blur(); openP = null; drawProfs(); changed();
+};
+function loadProf(x){
+  if (x.set.CurrentSoundPackageNo !== state.CurrentSoundPackageNo){ if (x.font) state.fontname = x.font; else delete state.fontname; }
+  for (const k of profKeys){
+    const v = x.set[k]; if (!good(k, v) || state[k] === undefined) continue;   // čo tento meč nepozná, vynechaj
+    if (k === 'CurrentSoundPackageNo' && v >= state.TotalSoundPackage || k === 'CurrentLightEffect' && v >= state.TotalLightEffect) continue;
+    settle[k] = Date.now() + 2500; send(k, Array.isArray(v) ? [...v] : v);
+  }
+}
+$('plist').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, by = id => profs.findIndex(x => x.id === id);
+  if (d.load){ replay(b, 'w'); loadProf(profs[by(d.load)]); }
+  else if (d.more){ openP = openP === d.more ? null : d.more; drawProfs(); }
+  else if (d.over){ const i = by(d.over); profs[i] = snap(profs[i].name, d.over); openP = null; drawProfs(); changed(); }
+  else if (d.del){ const i = by(d.del); gone = [i, profs.splice(i, 1)[0]]; openP = null; drawProfs(); changed(); }
+};
+$('plist').onsubmit = e => {
+  e.preventDefault(); const x = profs.find(x => x.id === e.target.dataset.ren), n = e.target.querySelector('input').value.trim();
+  if (x && n) x.name = n; openP = null; drawProfs(); changed();
+};
+$('undo').onclick = () => { profs.splice(gone[0], 0, gone[1]); gone = null; drawProfs(); changed(); };
+
 $('save').onclick = $('save2').onclick = () => {
   send('SaveCfg', true, false); const both = [$('save'), $('save2')]; both.forEach(b => { b.textContent = 'Odoslané'; b.disabled = true; });
   setTimeout(() => { dirty(false); both.forEach(b => { b.textContent = 'Uložiť do meča'; b.disabled = false; }); }, 1500);
@@ -694,7 +818,7 @@ $('copylog').onclick = e => copy(lines.join('\n'), e.target);
 /* meč po nečinnosti zaspí a zmizne z Bluetooth; opakovaný jas ho drží hore a nič nezmení */
 $('keep').checked = store.get('keep') !== '0';
 $('keep').onchange = () => store.set('keep', $('keep').checked ? '1' : '0');
-setInterval(() => { if (dataCh && $('keep').checked && Number.isFinite(state.Brightness)) send('Brightness', state.Brightness, false); }, 30000);
+setInterval(() => { if (dataCh && $('keep').checked && Number.isFinite(state.Brightness) && !queue.size) send('Brightness', state.Brightness, false); }, 30000);
 
 /* po návrate do apky over spojenie */
 document.addEventListener('visibilitychange', () => {
