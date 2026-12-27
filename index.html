@@ -96,6 +96,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:36px;border:0;border-radiu
 #save{min-height:44px;background:var(--ink);color:#0d0e12;font-weight:750;text-shadow:none;padding:6px 14px;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 #away{position:absolute;left:18px;right:18px;top:10px;margin:0 auto;max-width:420px;padding:9px 14px;border-radius:4px;background:#07080cd9;color:var(--ink);text-align:center;pointer-events:none;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+#dark{position:absolute;left:18px;right:18px;top:10px;margin:0 auto;max-width:420px;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;border-radius:4px;background:#07080ce6;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}#dark span{flex:1}#light{background:var(--ink);color:#0d0e12;font-weight:750}
 #newp{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:12px}
 input:not([type]){height:48px;width:100%;border:0;border-radius:4px;background:#0008;box-shadow:inset 0 2px 8px #000,0 0 0 1px var(--line);padding:0 12px;-webkit-user-select:text;user-select:text}input::placeholder{color:var(--soft)}
 #newp button{font-weight:750;background:var(--ink);color:#0d0e12;padding:8px 18px}
@@ -124,7 +125,7 @@ ol{margin:0 0 14px;padding-left:22px;color:var(--soft)}li{margin-bottom:8px}a{co
 <canvas id="scene" aria-hidden="true"></canvas>
 <div id="intro">Pred dávnymi časmi v ďalekej, ďalekej galaxii…</div>
 <header><span id="status" role="status">Nepripojený</span><button id="save" hidden>Uložiť do meča</button><span id="batt" hidden><i aria-hidden="true"></i><span></span></span></header>
-<div id="stage"><p id="away" hidden>Meč je mimo dosahu. Zmeny nastavení mu pošlem, keď sa vráti.</p></div>
+<div id="stage"><p id="away" hidden>Meč je mimo dosahu. Zmeny nastavení mu pošlem, keď sa vráti.</p><div id="dark" role="status" hidden><span>Čepeľ je vypnutá. Zmenu uvidíš, keď ju zapneš.</span><button id="light">Zapnúť</button></div></div>
 <button id="saber" disabled aria-label="Zapnúť čepeľ" aria-pressed="false">
   <svg viewBox="0 0 64 210" aria-hidden="true">
     <defs><linearGradient id="m"><stop offset="0" stop-color="#3c3d43"/><stop offset=".22" stop-color="#f1f1f2"/><stop offset=".4" stop-color="#a3a4aa"/><stop offset=".72" stop-color="#5a5b61"/><stop offset=".9" stop-color="#b9bac0"/><stop offset="1" stop-color="#2a2b30"/></linearGradient><linearGradient id="k"><stop offset="0" stop-color="#050506"/><stop offset=".28" stop-color="#5b5c63"/><stop offset=".6" stop-color="#17171a"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="g"><stop offset="0" stop-color="#5a3a12"/><stop offset=".25" stop-color="#f0cd85"/><stop offset=".6" stop-color="#a8772f"/><stop offset="1" stop-color="#4a2f0e"/></linearGradient></defs>
@@ -339,12 +340,14 @@ async function choose(all){
 
 /* ---- odosielanie: pri posúvaní jazdca ide do meča vždy len najnovšia hodnota ---- */
 const live = ['PowerOn','Lockup','Drag'];    // toto sa do pamäte meča neukladá
+const seenOnBlade = ['BackgroundColor','CurrentLightEffect','Brightness']; let unseen = false;   // zmena pri vypnutej čepeli
 const once = ['Clash','Blaster','Force'];     // jednorazové efekty sa po výpadku nedobiehajú
 const queue = new Map(), waiting = new Map(); let pumping = false, weak = false;
 const echoes = new Set(['PowerOn','BackgroundColor','Volume']);   // kľúče, ktoré meč potvrdzuje ozvenou
 function send(key, value, show = true){
   if (show){ state[key] = value; render(); }
   if (show && !live.includes(key)) dirty(true);
+  if (show && seenOnBlade.includes(key) && state.PowerOn !== true && !unseen){ unseen = true; render(); }
   if (demo) return;
   if (!dataCh && !(held && !live.includes(key) && !once.includes(key))) return;
   const w = waiting.get(key); if (w){ clearTimeout(w.t); waiting.delete(key); }
@@ -356,21 +359,29 @@ function park(){
   waiting.clear();
   for (const k of [...live, ...once]) queue.delete(k);
 }
-function forget(){ held = false; for (const w of waiting.values()) clearTimeout(w.t); waiting.clear(); queue.clear(); weak = false; }
-function setWeak(v){ if (weak !== v){ weak = v; log(v ? 'Slabý signál' : 'Signál je v poriadku'); render(); } }
+function forget(){ held = false; for (const w of waiting.values()) clearTimeout(w.t); waiting.clear(); queue.clear(); again.clear(); proven.clear(); revived = 0; clearTimeout(weakT); weak = false; unseen = false; }
+let weakAt = 0, weakT = 0;
+function setWeak(v){                     // upozornenie nechaj aspoň 2,5 s, aby len nepreblyslo
+  clearTimeout(weakT); if (v) weakAt = Date.now();
+  else if (weak && Date.now() - weakAt < 2500){ weakT = setTimeout(() => setWeak(false), 2500 - Date.now() + weakAt); return; }
+  if (weak !== v){ weak = v; log(v ? 'Slabý signál' : 'Signál je v poriadku'); render(); } }
 function expect(key, v, n){               // bez ozveny pošli príkaz znova
   clearTimeout(waiting.get(key)?.t);
   if (!echoes.has(key)){ waiting.set(key, {v, at: Date.now(), t: setTimeout(() => waiting.delete(key), 2500)}); return; }
   waiting.set(key, {v, at: Date.now(), t: setTimeout(() => {
     waiting.delete(key); if (!dataCh || queue.has(key)) return;
-    setWeak(true); if (n < 3){ log(`${key}: bez potvrdenia, posielam znova`); again.set(key, n + 1); queue.set(key, v); pump(); }
+    setWeak(true);
+    if (n < 3){ log(`${key}: bez potvrdenia, posielam znova`); again.set(key, n + 1); queue.set(key, v); pump(); }
+    else if (proven.has(key) && Date.now() - revived > 20000){ queue.set(key, v); revive('Meč prestal odpovedať, pripájam ho nanovo'); }
   }, key === 'PowerOn' ? 2500 : 1200)});
 }
-const again = new Map();
+const again = new Map(), proven = new Set(); let revived = 0;   // proven: tento meč kľúč naozaj potvrdzuje
+/* spojenie, ktoré sa tvári živé, ale príkazy ním neprechádzajú, treba otvoriť nanovo */
+function revive(why){ revived = Date.now(); log(why); close(); if (phase === 'on' && wanted) link(true); }
 function confirm(body){
   for (const [k, v] of Object.entries(body)){
     const w = waiting.get(k); if (!w || JSON.stringify(v) !== JSON.stringify(w.v)) continue;
-    clearTimeout(w.t); waiting.delete(k); echoes.add(k);
+    clearTimeout(w.t); waiting.delete(k); echoes.add(k); proven.add(k); log(`${k}: meč potvrdil`);
     if (Date.now() - w.at < 700) setWeak(false);
   }
 }
@@ -389,15 +400,17 @@ async function pump(){
     if (k === 'CurrentSoundPackageNo'){ for (const w of waiting.values()) clearTimeout(w.t); waiting.clear(); }
     // ozvena môže prísť skôr, než sa dokončí zápis, preto ju čakaj už teraz
     if (!once.includes(k) && k !== 'SaveCfg') expect(k, v, n);
+    if (k !== 'Brightness') log(`${k} → ${JSON.stringify(v)}`);
     for (let i = 1; i <= 2 && ch === dataCh && !ok; i++){
-      try{ await limit(put(ch, {[k]:v}), 6000, 'Príkaz ' + k); ok = true; }
+      try{ await limit(put(ch, {[k]:v}), 4000, 'Príkaz ' + k); ok = true; }
       catch(e){
-        log(e.message);
+        log(e.message); if (/vypršal/.test(e.message)) i = 2;   // zaseknutý zápis neopakuj, radšej obnov spojenie
         if (!live.includes(k) && !once.includes(k) && held && !queue.has(k) && (i === 2 || ch !== dataCh)) queue.set(k, v);
-        if (i === 2 && ch === dataCh){ close(); if (phase === 'on' && wanted) link(true); }
+        if (i === 2 && ch === dataCh) revive('Zápis neprešiel, pripájam meč nanovo');
       }
     }
-    await wait(k === 'CurrentSoundPackageNo' && queue.size ? 900 : 50);
+    // pri ukladaní meč zapisuje do pamäte, ďalší príkaz mu preto pošli až o chvíľu
+    await wait(k === 'SaveCfg' ? 800 : k === 'CurrentSoundPackageNo' && queue.size ? 900 : 50);
   }
   pumping = false;
 }
@@ -406,6 +419,7 @@ function message([type, body]){
   if (type === 4){ log('Meč hlási chybu: ' + JSON.stringify(body)); return; }
   if (type !== 3) return;
   confirm(body);
+  if ('PowerOn' in body && body.PowerOn !== state.PowerOn) log('Čepeľ je ' + (body.PowerOn ? 'zapnutá' : 'vypnutá'));
   for (const [k, v] of Object.entries(body)) if (!(settle[k] > Date.now()) && !queue.has(k)) state[k] = v;
   for (const k of ['Clash','Blaster','Force']) if (body[k] === true) scene.fx(k);
   if ('HandShake' in body) onHand?.();
@@ -689,7 +703,7 @@ function render(){
   $('saber').setAttribute('aria-pressed', lit); $('saber').setAttribute('aria-label', lit ? 'Vypnúť čepeľ' : 'Zapnúť čepeľ');
   $('batt').hidden = !(on && Number.isFinite(state.Power)); $('batt').querySelector('span').textContent = state.Power + ' %'; $('batt').setAttribute('aria-label', 'Batéria ' + state.Power + ' %');
   $('batt').querySelectorAll('b').forEach((b, i) => b.className = state.Power > i * 20 ? (state.Power <= 20 ? 'low' : 'f') : '');
-  $('fxnote').hidden = lit;
+  $('fxnote').hidden = lit; if (lit) unseen = false; $('dark').hidden = !(on && unseen);
   const c = state.BackgroundColor;
   if (Array.isArray(c) && c.length === 3 && c.every(Number.isFinite)){
     document.documentElement.style.setProperty('--blade', `rgb(${c.join(' ')})`); scene.color(c);
@@ -733,6 +747,8 @@ $('fx').onclick = e => {
 document.querySelectorAll('[data-key]').forEach(i => i.oninput = () => {
   const k = i.dataset.key; settle[k] = Date.now() + 500; send(k, i.type === 'checkbox' ? i.checked : +i.value);
 });
+$('light').onclick = () => send('PowerOn', true);
+
 /* ---- profily: pomenované nastavenia uložené v tomto prehliadači ---- */
 const profKeys = ['CurrentSoundPackageNo','BackgroundColor','CurrentLightEffect', ...ranges.map(x => x[0]), 'IdleSleepTime', ...toggles.map(x => x[0])];
 const good = (k, v) => k === 'BackgroundColor' ? Array.isArray(v) && v.length === 3 && v.every(n => Number.isInteger(n) && n >= 0 && n <= 255) : typeof v === 'boolean' || Number.isFinite(v);
@@ -775,10 +791,12 @@ $('newp').onsubmit = e => {
   profs.unshift(p); $('pname').value = ''; $('pname').blur(); openP = null; drawProfs(); changed();
 };
 function loadProf(x){
+  const swap = x.set.CurrentSoundPackageNo !== state.CurrentSoundPackageNo;   // bez zmeny zvuku stačí poslať rozdiely
   if (x.set.CurrentSoundPackageNo !== state.CurrentSoundPackageNo){ if (x.font) state.fontname = x.font; else delete state.fontname; }
   for (const k of profKeys){
     const v = x.set[k]; if (!good(k, v) || state[k] === undefined) continue;   // čo tento meč nepozná, vynechaj
     if (k === 'CurrentSoundPackageNo' && v >= state.TotalSoundPackage || k === 'CurrentLightEffect' && v >= state.TotalLightEffect) continue;
+    if (!swap && JSON.stringify(v) === JSON.stringify(state[k])) continue;
     settle[k] = Date.now() + 2500; send(k, Array.isArray(v) ? [...v] : v);
   }
 }
